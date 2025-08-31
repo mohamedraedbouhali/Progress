@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Opportunity;
 use App\Entity\OpportunityFile;
+use App\Entity\User;
 use App\Repository\OpportunityRepository;
 use App\Repository\OpportunityFileRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -13,6 +14,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Email;
 
 #[IsGranted('ROLE_RH')]
 class FileUploadController extends AbstractController
@@ -23,7 +26,8 @@ class FileUploadController extends AbstractController
         Request $request,
         OpportunityRepository $opportunityRepository,
         OpportunityFileRepository $fileRepository,
-        EntityManagerInterface $entityManager
+        EntityManagerInterface $entityManager,
+        MailerInterface $mailer
     ): JsonResponse {
         $opportunity = $opportunityRepository->find($opportunityId);
         
@@ -79,6 +83,57 @@ class FileUploadController extends AbstractController
 
             $entityManager->persist($opportunityFile);
             $entityManager->flush();
+            
+            // Send email notification to admin
+            try {
+                // Find admin users
+                $adminUsers = $entityManager->getRepository(User::class)->findByRole('ROLE_ADMIN');
+                $adminEmails = [];
+                
+                // Debug log
+                error_log('Found ' . count($adminUsers) . ' admin users');
+                
+                foreach ($adminUsers as $admin) {
+                    if ($admin->getEmail()) {
+                        $adminEmails[] = $admin->getEmail();
+                        error_log('Adding admin email: ' . $admin->getEmail());
+                    }
+                }
+                
+                if (!empty($adminEmails)) {
+                    error_log('Sending email to ' . implode(', ', $adminEmails));
+                    
+                    $emailContent = $this->renderView('emails/rh_file_upload_notification.html.twig', [
+                        'opportunity' => $opportunity,
+                        'file' => $opportunityFile,
+                        'uploadedBy' => $this->getUser(),
+                        'uploadDate' => new \DateTime(),
+                        'app_url' => $request->getSchemeAndHttpHost()
+                    ]);
+                    
+                    // Créer un email pour chaque administrateur individuellement
+                    foreach ($adminEmails as $adminEmail) {
+                        try {
+                            $email = (new Email())
+                                ->from('benhassenilef20@gmail.com') // Utiliser directement l'adresse email au lieu du paramètre
+                                ->replyTo($this->getUser()->getEmail())
+                                ->to($adminEmail) // Envoyer à un seul admin à la fois
+                                ->subject('📄 New File Uploaded for Approved Opportunity: ' . $opportunity->getName())
+                                ->html($emailContent);
+                            
+                            $mailer->send($email);
+                            error_log('Email sent successfully to ' . $adminEmail);
+                        } catch (\Exception $e) {
+                            error_log('Failed to send email to ' . $adminEmail . ': ' . $e->getMessage());
+                        }
+                    }
+                } else {
+                    error_log('No admin emails found to send notification');
+                }
+            } catch (\Exception $e) {
+                // Log error but don't fail the upload
+                error_log('Failed to send email notification: ' . $e->getMessage());
+            }
 
             return new JsonResponse([
                 'success' => true,
@@ -145,4 +200,4 @@ class FileUploadController extends AbstractController
             return new JsonResponse(['success' => false, 'error' => 'Failed to delete file: ' . $e->getMessage()], 500);
         }
     }
-} 
+}

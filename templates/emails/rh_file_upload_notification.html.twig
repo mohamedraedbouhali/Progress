@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RH File Upload Notification</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; padding: 20px; border-radius: 10px; text-align: center; }
+        .content { background: #f9f9f9; padding: 20px; border-radius: 10px; margin: 20px 0; }
+        .opportunity-info { background: #e8f4fd; padding: 15px; border-radius: 8px; margin: 15px 0; }
+        .file-info { background: #e8f5e8; padding: 15px; border-radius: 8px; margin: 15px 0; border: 2px solid #28a745; }
+        .footer { text-align: center; color: #666; font-size: 12px; margin-top: 20px; }
+        .highlight { color: #28a745; font-weight: bold; }
+        .action-button { display: inline-block; background-color: #28a745; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; margin-top: 15px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📄 New File Received</h1>
+        </div>
+        
+        <div class="content">
+            <h2>Hello Administrator,</h2>
+            
+            <p>An HR user has uploaded a new file for an approved opportunity that requires your review.</p>
+            
+            <div class="opportunity-info">
+                <h3>📋 Opportunity Details:</h3>
+                <p><strong>Name:</strong> <span class="highlight">{{ opportunity.name }}</span></p>
+                <p><strong>Company:</strong> {{ opportunity.company }}</p>
+                <p><strong>Value:</strong> {{ opportunity.value }} DT</p>
+                <p><strong>Status:</strong> <span style="color: #28a745; font-weight: 600;">✅ Approved</span></p>
+                <p><strong>Deadline:</strong> {{ opportunity.closeDate|date("Y-m-d") }}</p>
+            </div>
+            
+            <div class="file-info">
+                <h3>📄 File Information:</h3>
+                <p><strong>File Name:</strong> <span class="highlight">{{ file.originalFilename }}</span></p>
+                <p><strong>File Size:</strong> {{ (file.fileSize / 1024)|round(1) }} KB</p>
+                <p><strong>MIME Type:</strong> {{ file.mimeType }}</p>
+                <p><strong>Uploaded By:</strong> {{ uploadedBy.name ?? 'RH User' }}</p>
+                <p><strong>Upload Date:</strong> {{ uploadDate|date("Y-m-d H:i:s") }}</p>
+                
+                <div style="text-align: center; margin-top: 15px;">
+                    <a href="{{ absolute_url(path('admin_download_pdf', {'fileId': file.id})) }}" class="action-button" target="_blank" style="background: #007bff; margin-right: 10px;">
+                        📥 Download File
+                    </a>
+                    <a href="{{ absolute_url(path('admin_home')) }}" class="action-button" target="_blank">
+                        🏠 Admin Dashboard
+                    </a>
+                </div>
+            </div>
+            
+            <div style="background: #fff3cd; padding: 15px; border-radius: 8px; border-left: 4px solid #ffc107; margin: 15px 0;">
+                <p><strong>⚠️ Action Required:</strong></p>
+                <p>Please review this file and take appropriate action regarding this opportunity.</p>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>This is an automated email from the Opportunity Management System.</p>
+            <p>© {{ "now"|date("Y") }} Business Management System</p>
+        </div>
+    </div>
+</body>
+</html>

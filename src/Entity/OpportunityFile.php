@@ -6,6 +6,7 @@ use App\Repository\OpportunityFileRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: OpportunityFileRepository::class)]
+#[ORM\Table(name: 'opportunity_file')]
 class OpportunityFile
 {
     #[ORM\Id]

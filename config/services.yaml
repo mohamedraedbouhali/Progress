@@ -8,8 +8,8 @@ parameters:
     app.timezone: 'Africa/Tunis'
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
-    app.admin_email: 'benhassenilef20@gmail.com'
-    app.email_sender: 'benhassenilef20@gmail.com'
+    app.admin_email: 'benhassenilef20@gmail.com'  # Email où l'admin reçoit les notifications
+    app.email_sender: 'benhassenilef20@gmail.com'  # Email système pour envoyer les notifications
 
 services:
   # default configuration for services in *this* file

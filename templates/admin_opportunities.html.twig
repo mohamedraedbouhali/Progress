@@ -185,7 +185,7 @@
                                 </span>
                             </div>
                             
-                            {# Suppression de la section PDFs uploadés par RH #}
+
                         </div>
                         {% if opp.description %}
                             <div class="opportunity-description">{{ opp.description }}</div>
@@ -224,15 +224,8 @@
                     updateOpportunityDecision(opportunityId, decision, this);
                 }
             });
-        });
-        
-        // Load RH uploaded PDFs for all opportunities
-        const allOpportunities = document.querySelectorAll('.opportunity-card');
-        allOpportunities.forEach(card => {
-            const opportunityId = card.querySelector('.decision-select').getAttribute('data-opportunity-id');
-            if (opportunityId) {
-                loadRhPdfFiles(opportunityId);
-            }
+            
+
         });
     });
     
@@ -267,44 +260,7 @@
         });
     }
     
-    function loadRhPdfFiles(opportunityId) {
-        fetch(`/admin/get-rh-pdf-files/${opportunityId}`)
-        .then(response => response.json())
-        .then(data => {
-            if (data.success && data.files.length > 0) {
-                const pdfList = document.querySelector(`.rh-uploaded-pdfs[data-opportunity-id="${opportunityId}"]`);
-                if (pdfList) {
-                    pdfList.innerHTML = data.files.map(file => `
-                        <div class="rh-pdf-item" style="display: flex; justify-content: space-between; align-items: center; padding: 8px; background: white; border-radius: 6px; margin-bottom: 6px; border: 1px solid #ddd;">
-                            <div style="flex: 1;">
-                                <div style="font-weight: 600; color: #333; font-size: 0.9rem;">${file.originalFilename}</div>
-                                <div style="font-size: 0.8rem; color: #666;">
-                                    Uploaded by: ${file.uploadedBy} | 
-                                    Size: ${(file.fileSize / 1024).toFixed(1)} KB | 
-                                    Date: ${file.uploadedAt}
-                                </div>
-                            </div>
-                            <div style="display: flex; gap: 4px;">
-                                <a href="/admin/download-rh-pdf/${file.id}" class="btn-download-rh-pdf" style="background: #2196f3; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; text-decoration: none;">📥</a>
-                            </div>
-                        </div>
-                    `).join('');
-                }
-            } else {
-                const pdfList = document.querySelector(`.rh-uploaded-pdfs[data-opportunity-id="${opportunityId}"]`);
-                if (pdfList) {
-                    pdfList.innerHTML = '<div style="color: #666; font-size: 0.9rem; text-align: center; padding: 8px;">No PDFs uploaded by RH yet</div>';
-                }
-            }
-        })
-        .catch(error => {
-            console.error('Error loading RH PDF files:', error);
-            const pdfList = document.querySelector(`.rh-uploaded-pdfs[data-opportunity-id="${opportunityId}"]`);
-            if (pdfList) {
-                pdfList.innerHTML = '<div style="color: #dc3545; font-size: 0.9rem; text-align: center; padding: 8px;">Error loading PDFs</div>';
-            }
-        });
-    }
+
     
     function showNotification(message, type = 'info') {
         const notification = document.createElement('div');
@@ -351,4 +307,4 @@
     `;
     document.head.appendChild(style);
 </script>
-{% endblock %} 
+{% endblock %}

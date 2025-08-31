@@ -22,7 +22,7 @@ class Notification
     #[ORM\ManyToOne(targetEntity: User::class)]
     private ?User $recipient = null;
 
-    #[ORM\ManyToOne(targetEntity: Opportunity::class)]
+    #[ORM\ManyToOne(targetEntity: Opportunity::class, inversedBy: 'notifications')]
     private ?Opportunity $opportunity = null;
 
     #[ORM\Column(type: 'boolean', options: ['default' => false])]

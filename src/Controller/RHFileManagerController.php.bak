@@ -1,0 +1,208 @@
+<?php
+
+namespace App\Controller;
+
+use App\Entity\Opportunity;
+use App\Entity\OpportunityFile;
+use App\Entity\User;
+use App\Repository\OpportunityRepository;
+use App\Repository\OpportunityFileRepository;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Email;
+
+#[IsGranted('ROLE_RH')]
+class RHFileManagerController extends AbstractController
+{
+    #[Route('/rh/files/upload/{opportunityId}', name: 'rh_files_upload', methods: ['POST'])]
+    public function uploadFile(
+        int $opportunityId,
+        Request $request,
+        OpportunityRepository $opportunityRepository,
+        OpportunityFileRepository $fileRepository,
+        EntityManagerInterface $entityManager,
+        MailerInterface $mailer
+    ): JsonResponse {
+        $opportunity = $opportunityRepository->find($opportunityId);
+        
+        if (!$opportunity) {
+            return new JsonResponse(['success' => false, 'error' => 'Opportunité non trouvée'], 404);
+        }
+
+        // Vérifier si l'opportunité est approuvée
+        if ($opportunity->getStatus() !== '✅ Approved') {
+            return new JsonResponse(['success' => false, 'error' => 'Les fichiers ne peuvent être téléversés que pour les opportunités approuvées'], 400);
+        }
+
+        $uploadedFile = $request->files->get('file');
+        
+        if (!$uploadedFile) {
+            return new JsonResponse(['success' => false, 'error' => 'Aucun fichier téléversé'], 400);
+        }
+
+        // Valider la taille du fichier (max 10MB)
+        if ($uploadedFile->getSize() > 10 * 1024 * 1024) {
+            return new JsonResponse(['success' => false, 'error' => 'La taille du fichier doit être inférieure à 10MB'], 400);
+        }
+
+        // Valider le type de fichier
+        $allowedTypes = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'txt', 'jpg', 'jpeg', 'png', 'zip', 'rar', 'ppt', 'pptx'];
+        $fileExtension = strtolower($uploadedFile->getClientOriginalExtension());
+        
+        if (!in_array($fileExtension, $allowedTypes)) {
+            return new JsonResponse(['success' => false, 'error' => 'Type de fichier invalide. Types autorisés: ' . implode(', ', $allowedTypes)], 400);
+        }
+
+        try {
+            // Vérifier que le dossier temporaire est accessible
+            $tmpDir = sys_get_temp_dir();
+            if (!is_dir($tmpDir) || !is_writable($tmpDir)) {
+                // Tenter de créer ou corriger les permissions du dossier temporaire
+                if (!is_dir($tmpDir)) {
+                    @mkdir($tmpDir, 0755, true);
+                } else {
+                    @chmod($tmpDir, 0755);
+                }
+                
+                // Vérifier à nouveau
+                if (!is_dir($tmpDir) || !is_writable($tmpDir)) {
+                    return new JsonResponse([
+                        'success' => false, 
+                        'error' => 'Le dossier temporaire n\'est pas accessible. Veuillez contacter l\'administrateur système.'
+                    ], 500);
+                }
+            }
+            
+            // Générer un nom de fichier unique
+            $filename = uniqid() . '_' . time() . '.' . $fileExtension;
+            
+            // Créer le répertoire d'upload s'il n'existe pas
+            $uploadsDir = $this->getParameter('kernel.project_dir') . '/public/uploads/opportunities';
+            if (!is_dir($uploadsDir)) {
+                if (!mkdir($uploadsDir, 0755, true)) {
+                    return new JsonResponse([
+                        'success' => false, 
+                        'error' => 'Impossible de créer le répertoire d\'upload. Veuillez contacter l\'administrateur système.'
+                    ], 500);
+                }
+            }
+            
+            // Vérifier que le répertoire d'upload est accessible en écriture
+            if (!is_writable($uploadsDir)) {
+                @chmod($uploadsDir, 0755);
+                if (!is_writable($uploadsDir)) {
+                    return new JsonResponse([
+                        'success' => false, 
+                        'error' => 'Le répertoire d\'upload n\'est pas accessible en écriture. Veuillez contacter l\'administrateur système.'
+                    ], 500);
+                }
+            }
+
+            // Déplacer le fichier téléversé avec gestion d'erreur améliorée
+            try {
+                // Vérifier que le fichier temporaire existe et est lisible
+                $tempFilePath = $uploadedFile->getPathname();
+                if (!file_exists($tempFilePath) || !is_readable($tempFilePath)) {
+                    return new JsonResponse([
+                        'success' => false, 
+                        'error' => 'Le fichier temporaire n\'existe pas ou n\'est pas lisible: ' . $tempFilePath
+                    ], 500);
+                }
+                
+                // Tenter de copier le fichier manuellement si move() échoue
+                if (!$uploadedFile->move($uploadsDir, $filename)) {
+                    // Essayer de copier manuellement
+                    if (!copy($tempFilePath, $uploadsDir . '/' . $filename)) {
+                        return new JsonResponse([
+                            'success' => false, 
+                            'error' => 'Échec du déplacement du fichier. Veuillez réessayer.'
+                        ], 500);
+                    }
+                }
+            } catch (\Exception $e) {
+                return new JsonResponse([
+                    'success' => false, 
+                    'error' => 'Erreur lors du déplacement du fichier: ' . $e->getMessage()
+                ], 500);
+            }
+
+            // Créer l'entité de fichier
+            $opportunityFile = new OpportunityFile();
+            $opportunityFile->setFilename($filename);
+            $opportunityFile->setOriginalFilename($uploadedFile->getClientOriginalName());
+            $opportunityFile->setMimeType($uploadedFile->getMimeType());
+            $opportunityFile->setFileSize($uploadedFile->getSize());
+            $opportunityFile->setOpportunity($opportunity);
+            $opportunityFile->setUploadedBy($this->getUser());
+
+            $entityManager->persist($opportunityFile);
+            $entityManager->flush();
+            
+            // Envoyer une notification par email aux administrateurs
+            try {
+                // Trouver les utilisateurs admin
+                $adminUsers = $entityManager->getRepository(User::class)->findByRole('ROLE_ADMIN');
+                $adminEmails = [];
+                
+                foreach ($adminUsers as $admin) {
+                    if ($admin->getEmail()) {
+                        $adminEmails[] = $admin->getEmail();
+                    }
+                }
+                
+                if (!empty($adminEmails)) {
+                    $emailContent = $this->renderView('emails/rh_file_upload_notification.html.twig', [
+                        'opportunity' => $opportunity,
+                        'file' => $opportunityFile,
+                        'uploadedBy' => $this->getUser(),
+                        'uploadDate' => new \DateTime(),
+                        'app_url' => $request->getSchemeAndHttpHost()
+                    ]);
+                    
+                    // Créer un email pour chaque administrateur individuellement
+                    foreach ($adminEmails as $adminEmail) {
+                        try {
+                            $email = (new Email())
+                                ->from('benhassenilef20@gmail.com')
+                                ->replyTo($this->getUser()->getEmail())
+                                ->to($adminEmail)
+                                ->subject('📄 Nouveau fichier téléversé pour l\'opportunité approuvée: ' . $opportunity->getName())
+                                ->html($emailContent);
+                            
+                            $mailer->send($email);
+                        } catch (\Exception $e) {
+                            // Log l'erreur mais ne pas échouer l'upload
+                            error_log('Échec de l\'envoi d\'email à ' . $adminEmail . ': ' . $e->getMessage());
+                        }
+                    }
+                }
+            } catch (\Exception $e) {
+                // Log l'erreur mais ne pas échouer l'upload
+                error_log('Échec de l\'envoi de notification par email: ' . $e->getMessage());
+            }
+
+            return new JsonResponse([
+                'success' => true,
+                'message' => 'Fichier téléversé avec succès',
+                'file' => [
+                    'id' => $opportunityFile->getId(),
+                    'originalName' => $opportunityFile->getOriginalFilename(),
+                    'size' => $opportunityFile->getFileSize(),
+                    'uploadedAt' => $opportunityFile->getUploadedAt()->format('Y-m-d H:i'),
+                    'type' => $fileExtension
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            return new JsonResponse(['success' => false, 'error' => 'Échec du téléversement du fichier: ' . $e->getMessage()], 500);
+        }
+    }
+
+    // Les autres méthodes restent inchangées
+}

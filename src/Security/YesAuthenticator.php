@@ -36,7 +36,7 @@ class YesAuthenticator extends AbstractLoginFormAuthenticator
         $this->urlGenerator = $urlGenerator;
     }
 
-    public function support(Request $request): ?bool
+    public function supports(Request $request): bool
     {
         return $request->getPathInfo() === '/login' && $request->isMethod('POST');
     }
@@ -85,6 +85,9 @@ class YesAuthenticator extends AbstractLoginFormAuthenticator
     {
         $user = $token->getUser();
         if ($user instanceof \App\Entity\User && in_array('ROLE_ADMIN', $user->getRoles(), true)) {
+            return new RedirectResponse($this->router->generate('admin_home'));
+        }
+        if ($user instanceof \App\Entity\User && in_array('ROLE_TECHNICIEN', $user->getRoles(), true)) {
             return new RedirectResponse($this->router->generate('admin_home'));
         }
         // Les utilisateurs RH sont redirigés vers la page d'accueil RH

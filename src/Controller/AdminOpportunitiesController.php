@@ -7,6 +7,7 @@ use App\Entity\Notification;
 use App\Entity\User;
 use App\Entity\OpportunityFile;
 use App\Repository\OpportunityRepository;
+use App\Repository\OpportunityFileRepository;
 use App\Repository\NotificationRepository;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -16,6 +17,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Email;
 
 #[IsGranted('ROLE_ADMIN')]
 class AdminOpportunitiesController extends AbstractController
@@ -36,7 +39,8 @@ class AdminOpportunitiesController extends AbstractController
         OpportunityRepository $opportunityRepository,
         NotificationRepository $notificationRepository,
         UserRepository $userRepository,
-        EntityManagerInterface $entityManager
+        EntityManagerInterface $entityManager,
+        MailerInterface $mailer
     ): Response {
         $opportunity = $opportunityRepository->find($id);
         if (!$opportunity) {
@@ -50,8 +54,19 @@ class AdminOpportunitiesController extends AbstractController
             return $this->redirectToRoute('admin_opportunities');
         }
 
-        // Update opportunity status
-        $opportunity->setStatus($decision);
+        // Update opportunity status with emoji prefix
+        $formattedDecision = $decision;
+        if ($decision === 'approved') {
+            $formattedDecision = '✅ Approved';
+        } elseif ($decision === 'rejected') {
+            $formattedDecision = '❌ Rejected';
+        } elseif ($decision === 'pending') {
+            $formattedDecision = '⏳ Pending';
+        } elseif ($decision === 'under_review') {
+            $formattedDecision = '🔍 Under Review';
+        }
+        
+        $opportunity->setStatus($formattedDecision);
         $entityManager->persist($opportunity);
 
         // Create notification for RH users
@@ -68,6 +83,36 @@ class AdminOpportunitiesController extends AbstractController
             $notificationRepository->save($notification);
         }
 
+        // Send email notification to RH users when opportunity is approved (exclude admin)
+        if ($decision === 'approved') {
+            $currentAdminEmail = $this->getUser()->getEmail();
+            foreach ($rhUsers as $rhUser) {
+                // Skip sending email to the admin who approved the opportunity
+                if ($rhUser->getEmail() === $currentAdminEmail) {
+                    continue;
+                }
+
+                try {
+                    $email = (new Email())
+                        ->from($this->getParameter('app.email_sender')) // Email envoyé depuis l'adresse système
+                        ->replyTo($this->getParameter('app.admin_email')) // Admin as reply-to
+                        ->to($rhUser->getEmail()) // Email envoyé VERS le RH
+                        ->subject('✅ Opportunity Approved - ' . $opportunity->getName())
+                        ->html($this->renderView('emails/opportunity_approved_notification.html.twig', [
+                            'rhUser' => $rhUser,
+                            'opportunity' => $opportunity,
+                            'admin' => $this->getUser(),
+                            'approvalDate' => new \DateTime()
+                        ]));
+
+                    $mailer->send($email);
+                } catch (\Exception $e) {
+                    // Log error but don't stop the process
+                    error_log('Email error: ' . $e->getMessage());
+                }
+            }
+        }
+
         $entityManager->flush();
 
         $this->addFlash('success', "Decision updated to: " . ucfirst($decision));
@@ -80,7 +125,8 @@ class AdminOpportunitiesController extends AbstractController
         OpportunityRepository $opportunityRepository,
         NotificationRepository $notificationRepository,
         UserRepository $userRepository,
-        EntityManagerInterface $entityManager
+        EntityManagerInterface $entityManager,
+        MailerInterface $mailer
     ): JsonResponse {
         $data = json_decode($request->getContent(), true);
         
@@ -96,8 +142,19 @@ class AdminOpportunitiesController extends AbstractController
             return new JsonResponse(['success' => false, 'message' => 'Opportunity not found'], 404);
         }
         
-        // Update opportunity status
-        $opportunity->setStatus($decision);
+        // Update opportunity status with emoji prefix
+        $formattedDecision = $decision;
+        if ($decision === 'approved') {
+            $formattedDecision = '✅ Approved';
+        } elseif ($decision === 'rejected') {
+            $formattedDecision = '❌ Rejected';
+        } elseif ($decision === 'pending') {
+            $formattedDecision = '⏳ Pending';
+        } elseif ($decision === 'under_review') {
+            $formattedDecision = '🔍 Under Review';
+        }
+        
+        $opportunity->setStatus($formattedDecision);
         $entityManager->persist($opportunity);
         
         // Create notification for RH users
@@ -112,6 +169,36 @@ class AdminOpportunitiesController extends AbstractController
             $notification->setIsRead(false);
             
             $notificationRepository->save($notification);
+        }
+        
+        // Send email notification to RH users when opportunity is approved (exclude admin)
+        if ($decision === 'approved') {
+            $currentAdminEmail = $this->getUser()->getEmail();
+            foreach ($rhUsers as $rhUser) {
+                // Skip sending email to the admin who approved the opportunity
+                if ($rhUser->getEmail() === $currentAdminEmail) {
+                    continue;
+                }
+
+                try {
+                    $email = (new Email())
+                        ->from($this->getParameter('app.email_sender')) // Email envoyé depuis l'adresse système
+                        ->replyTo($this->getParameter('app.admin_email')) // Admin as reply-to
+                        ->to($rhUser->getEmail()) // Email envoyé VERS le RH
+                        ->subject('✅ Opportunity Approved - ' . $opportunity->getName())
+                        ->html($this->renderView('emails/opportunity_approved_notification.html.twig', [
+                            'rhUser' => $rhUser,
+                            'opportunity' => $opportunity,
+                            'admin' => $this->getUser(),
+                            'approvalDate' => new \DateTime()
+                        ]));
+
+                    $mailer->send($email);
+                } catch (\Exception $e) {
+                    // Log error but don't stop the process
+                    error_log('Email error: ' . $e->getMessage());
+                }
+            }
         }
         
         $entityManager->flush();
@@ -154,7 +241,27 @@ class AdminOpportunitiesController extends AbstractController
         
         return new JsonResponse(['success' => true, 'files' => $fileData]);
     }
-    
+
+    #[Route('/admin/download-pdf/{fileId}', name: 'admin_download_pdf', methods: ['GET'])]
+    public function downloadPdf(int $fileId, OpportunityFileRepository $fileRepository): Response
+    {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+
+        $file = $fileRepository->find($fileId);
+
+        if (!$file) {
+            throw $this->createNotFoundException('File not found');
+        }
+
+        $filePath = $this->getParameter('kernel.project_dir') . '/public/uploads/opportunities/' . $file->getFilename();
+
+        if (!file_exists($filePath)) {
+            throw $this->createNotFoundException('File not found on disk');
+        }
+
+        return $this->file($filePath, $file->getOriginalFilename());
+    }
+
     #[Route('/admin/download-rh-pdf/{fileId}', name: 'admin_download_rh_pdf', methods: ['GET'])]
     public function downloadRhPdf(Request $request, int $fileId): Response
     {
@@ -176,4 +283,4 @@ class AdminOpportunitiesController extends AbstractController
         
         return $this->file($filePath, $file['originalName']);
     }
-} 
+}

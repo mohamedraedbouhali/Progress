@@ -6,6 +6,7 @@ use App\Repository\OpportunityRepository;
 use Doctrine\ORM\Mapping as ORM;
 use App\Entity\User;
 use App\Entity\OpportunityFile;
+use App\Entity\Notification;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 
@@ -49,6 +50,9 @@ class Opportunity
 
     #[ORM\OneToMany(mappedBy: 'opportunity', targetEntity: OpportunityFile::class, cascade: ['persist', 'remove'])]
     private Collection $files;
+
+    #[ORM\OneToMany(mappedBy: 'opportunity', targetEntity: Notification::class, cascade: ['persist', 'remove'])]
+    private Collection $notifications;
 
     public function getId(): ?int
     {
@@ -176,6 +180,7 @@ class Opportunity
     {
         $this->notifiedToAdmin = false;
         $this->files = new ArrayCollection();
+        $this->notifications = new ArrayCollection();
     }
 
     /**
@@ -202,6 +207,36 @@ class Opportunity
             // set the owning side to null (unless already changed)
             if ($file->getOpportunity() === $this) {
                 $file->setOpportunity(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Notification>
+     */
+    public function getNotifications(): Collection
+    {
+        return $this->notifications;
+    }
+
+    public function addNotification(Notification $notification): self
+    {
+        if (!$this->notifications->contains($notification)) {
+            $this->notifications->add($notification);
+            $notification->setOpportunity($this);
+        }
+
+        return $this;
+    }
+
+    public function removeNotification(Notification $notification): self
+    {
+        if ($this->notifications->removeElement($notification)) {
+            // set the owning side to null (unless already changed)
+            if ($notification->getOpportunity() === $this) {
+                $notification->setOpportunity(null);
             }
         }
 

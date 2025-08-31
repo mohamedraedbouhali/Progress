@@ -87,6 +87,7 @@
                 <option value="ROLE_USER" {% if 'ROLE_USER' in user.roles %}selected{% endif %}>User</option>
                 <option value="ROLE_RH" {% if 'ROLE_RH' in user.roles %}selected{% endif %}>RH</option>
                 <option value="ROLE_ADMIN" {% if 'ROLE_ADMIN' in user.roles %}selected{% endif %}>Admin</option>
+                <option value="ROLE_TECHNICIEN" {% if 'ROLE_TECHNICIEN' in user.roles %}selected{% endif %}>Technicien</option>
             </select>
             <label>New Password (leave blank to keep current):</label>
             <input type="password" name="password">
@@ -94,4 +95,4 @@
             <a href="{{ path('admin_new_users') }}" class="action-btn">Cancel</a>
         </form>
     </div>
-{% endblock %} 
+{% endblock %}

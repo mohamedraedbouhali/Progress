@@ -10,6 +10,8 @@ security:
         class: App\Entity\User
         property: email
   role_hierarchy:
+    ROLE_RH: ROLE_USER
+    ROLE_TECHNICIEN: ROLE_USER
     ROLE_ADMIN: ROLE_USER
     ROLE_SUPER_ADMIN: ROLE_ADMIN
   firewalls:
@@ -45,8 +47,8 @@ security:
   access_control:
     # - { path: ^/admin, roles: ROLE_ADMIN }
     # - { path: ^/profile, roles: ROLE_USER }
-    - { path: ^/admin, roles: ROLE_USER }
-    - { path: ^/admin, roles: ROLE_ADMIN }
+    - { path: ^/rh, roles: ROLE_RH }
+    - { path: ^/admin, roles: [ROLE_ADMIN, ROLE_TECHNICIEN] }
     # - { path: ^/email, roles: ROLE_USER }
 
 when@test:

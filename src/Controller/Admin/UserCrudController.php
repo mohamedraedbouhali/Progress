@@ -97,6 +97,8 @@ class UserCrudController extends AbstractCrudController
                 ->setChoices([
                     'User' => 'ROLE_USER',
                     'Admin' => 'ROLE_ADMIN',
+                    'RH' => 'ROLE_RH',
+                    'Technicien' => 'ROLE_TECHNICIEN',
                 ])->allowMultipleChoices() //alech yjini warning Array to string conversion ki manhotch hedhi
                 ->renderExpanded()
                 ->renderAsBadges(),

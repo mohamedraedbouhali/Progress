@@ -103,32 +103,10 @@
     .opportunity-description { color: #666; font-size: 0.9rem; line-height: 1.4; margin-bottom: 12px; }
     .probability-bar { width: 100%; height: 6px; background: #f0f0f0; border-radius: 3px; overflow: hidden; margin-top: 5px; }
     .probability-fill { height: 100%; background: linear-gradient(90deg, #ff4444, #ffaa00, #00aa00); border-radius: 3px; transition: width 0.8s ease; }
-    
-    /* PDF Upload Button Styles */
-    .btn-upload-pdf {
-        background: linear-gradient(135deg, #28a745 0%, #20c997 100%) !important;
-        color: white !important;
-        border: none !important;
-        padding: 8px 16px !important;
-        border-radius: 8px !important;
-        cursor: pointer !important;
-        font-weight: 600 !important;
-        font-size: 0.9rem !important;
-        transition: all 0.3s ease !important;
-        pointer-events: auto !important;
-        z-index: 1000 !important;
-    }
-    
-    .btn-upload-pdf:hover {
-        transform: translateY(-1px) !important;
-        box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3) !important;
-    }
-    
-    .btn-upload-pdf:disabled {
-        opacity: 0.6 !important;
-        cursor: not-allowed !important;
-        transform: none !important;
-    }
+
+
+
+
     
     /* Flash message animations */
     @keyframes slideIn {
@@ -176,30 +154,51 @@
 <div class="container">
     <div class="main-content">
         <section class="opportunities-section">
-            {% for message in app.flashes('success') %}
-                <div class="flash-message success" id="flash-{{ loop.index }}" style="background: linear-gradient(135deg, #4caf50 0%, #8bc34a 100%); color: white; padding: 15px 20px; border-radius: 12px; margin-bottom: 20px; text-align: center; font-weight: 600; animation: slideIn 0.5s ease-out; position: relative;">
-                    <span style="display: block; margin-right: 30px;">{{ message }}</span>
-                </div>
+            {% set success_messages = app.flashes('success') %}
+{% set unique_success_messages = [] %}
+{% for message in success_messages %}
+    {% if message not in unique_success_messages %}
+        {% set unique_success_messages = unique_success_messages|merge([message]) %}
+        <div class="flash-message success" id="flash-{{ loop.index }}" style="background: linear-gradient(135deg, #4caf50 0%, #8bc34a 100%); color: white; padding: 15px 20px; border-radius: 12px; margin-bottom: 20px; text-align: center; font-weight: 600; animation: slideIn 0.5s ease-out; position: relative;">
+            <span style="display: block; margin-right: 30px;">{{ message }}</span>
+        </div>
+    {% endif %}
+{% endfor %}
+            {% set error_messages = app.flashes('error') %}
+            {% set unique_error_messages = [] %}
+            {% for message in error_messages %}
+                {% if message not in unique_error_messages %}
+                    {% set unique_error_messages = unique_error_messages|merge([message]) %}
+                    <div class="flash-message error" id="flash-{{ loop.index }}" style="background: linear-gradient(135deg, #ff4757 0%, #ff3742 100%); color: white; padding: 15px 20px; border-radius: 12px; margin-bottom: 20px; text-align: center; font-weight: 600; animation: slideIn 0.5s ease-out; position: relative;">
+                        <span style="display: block; margin-right: 30px;">{{ message }}</span>
+                    </div>
+                {% endif %}
             {% endfor %}
-            {% for message in app.flashes('error') %}
-                <div class="flash-message error" id="flash-{{ loop.index }}" style="background: linear-gradient(135deg, #ff4757 0%, #ff3742 100%); color: white; padding: 15px 20px; border-radius: 12px; margin-bottom: 20px; text-align: center; font-weight: 600; animation: slideIn 0.5s ease-out; position: relative;">
-                    <span style="display: block; margin-right: 30px;">{{ message }}</span>
-                </div>
+            {% set warning_messages = app.flashes('warning') %}
+            {% set unique_warning_messages = [] %}
+            {% for message in warning_messages %}
+                {% if message not in unique_warning_messages %}
+                    {% set unique_warning_messages = unique_warning_messages|merge([message]) %}
+                    <div class="flash-message warning" id="flash-{{ loop.index }}" style="background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%); color: white; padding: 15px 20px; border-radius: 12px; margin-bottom: 20px; text-align: center; font-weight: 600; animation: slideIn 0.5s ease-out; position: relative;">
+                        <span style="display: block; margin-right: 30px;">{{ message }}</span>
+                    </div>
+                {% endif %}
             {% endfor %}
-            {% for message in app.flashes('warning') %}
-                <div class="flash-message warning" id="flash-{{ loop.index }}" style="background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%); color: white; padding: 15px 20px; border-radius: 12px; margin-bottom: 20px; text-align: center; font-weight: 600; animation: slideIn 0.5s ease-out; position: relative;">
-                    <span style="display: block; margin-right: 30px;">{{ message }}</span>
-                </div>
-            {% endfor %}
-            {% for message in app.flashes('info') %}
-                <div class="flash-message info" id="flash-{{ loop.index }}" style="background: linear-gradient(135deg, #17a2b8 0%, #20c997 100%); color: white; padding: 15px 20px; border-radius: 12px; margin-bottom: 20px; text-align: center; font-weight: 600; animation: slideIn 0.5s ease-out; position: relative;">
-                    <span style="display: block; margin-right: 30px;">{{ message }}</span>
-                </div>
+            
+            {% set info_messages = app.flashes('info') %}
+            {% set unique_info_messages = [] %}
+            {% for message in info_messages %}
+                {% if message not in unique_info_messages %}
+                    {% set unique_info_messages = unique_info_messages|merge([message]) %}
+                    <div class="flash-message info" id="flash-{{ loop.index }}" style="background: linear-gradient(135deg, #17a2b8 0%, #20c997 100%); color: white; padding: 15px 20px; border-radius: 12px; margin-bottom: 20px; text-align: center; font-weight: 600; animation: slideIn 0.5s ease-out; position: relative;">
+                        <span style="display: block; margin-right: 30px;">{{ message }}</span>
+                    </div>
+                {% endif %}
             {% endfor %}
             <div class="section-header">
                 <h2>Opportunities</h2>
                 <div style="display: flex; gap: 10px; align-items: center;">
-                    <a href="{{ path('rh_test_email') }}" class="btn-test-email" style="background: linear-gradient(90deg, #ff6b6b 0%, #ee5a24 100%); color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer; font-weight: 700; font-size: 0.9rem; transition: all 0.3s ease; text-decoration: none;">
+                    <a href="{{ path('rh_test_email') }}" class="btn-primary" style="text-decoration: none; display: inline-block; background: linear-gradient(135deg, #17a2b8 0%, #20c997 100%);">
                         📧 Test Email
                     </a>
                     <a href="{{ path('rh_add_opportunity_page') }}" class="btn-primary" style="text-decoration: none; display: inline-block;">
@@ -288,13 +287,13 @@
                             <div class="detail-item">
                                 <span class="detail-label">🎯 Decision:</span>
                                 <span class="detail-value">
-                                    {% if opp.status == 'approved' %}
+                                    {% if opp.status == '✅ Approved' %}
                                         <span style="color: #28a745; font-weight: 600;">✅ Approved</span>
-                                    {% elseif opp.status == 'rejected' %}
+                                    {% elseif opp.status == '❌ Rejected' %}
                                         <span style="color: #ff4757; font-weight: 600;">❌ Rejected</span>
-                                    {% elseif opp.status == 'pending' %}
+                                    {% elseif opp.status == '⏳ Pending' %}
                                         <span style="color: #ffc107; font-weight: 600;">⏳ Pending</span>
-                                    {% elseif opp.status == 'under_review' %}
+                                    {% elseif opp.status == '🔍 Under Review' %}
                                         <span style="color: #00b4ff; font-weight: 600;">🔍 Under Review</span>
                                     {% else %}
                                         <span style="color: #6c757d; font-weight: 600;">📋 Not Set</span>
@@ -321,17 +320,31 @@
                         {% if opp.description %}
                             <div class="opportunity-description">{{ opp.description }}</div>
                         {% endif %}
-                        
-                        {% if opp.status == 'approved' %}
-                            <div class="pdf-upload-section" style="margin-top: 16px; padding: 16px; background: linear-gradient(135deg, #e8f5e8 0%, #f0fff0 100%); border-radius: 12px; border: 2px solid #28a745;">
-                                <h4 style="color: #28a745; margin-bottom: 12px; font-weight: 700; font-size: 1rem;">📄 Upload PDF for this Approved Opportunity</h4>
-                                <form class="pdf-upload-form" data-opportunity-id="{{ opp.id }}" method="post" enctype="multipart/form-data" action="{{ path('rh_upload_pdf', {'id': opp.id}) }}">
+
+                        {% if opp.status == '✅ Approved' %}
+                            <div class="file-upload-section" style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed #e0e0e0;">
+                                <h4 style="color: #28a745; font-size: 1.1rem; margin-bottom: 10px;">📄 Upload File for Admin</h4>
+                                <form class="file-upload-form" data-opportunity-id="{{ opp.id }}" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 10px;">
                                     <div style="display: flex; gap: 10px; align-items: center;">
-                                        <input type="file" name="pdfFile" accept=".pdf" style="flex: 1; padding: 8px 12px; border: 2px solid #28a745; border-radius: 8px; background: white; font-size: 0.9rem;">
-                                        <button type="submit" class="btn-upload-pdf" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem;">📤 Send PDF</button>
+                                        <input type="file" name="file" class="file-input" style="flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                                        <button type="submit" class="upload-btn" style="background: #28a745; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: 600;">Send to Admin</button>
                                     </div>
-                                    <small style="color: #666; display: block; margin-top: 4px; font-size: 0.8rem;">Only PDF files are allowed. Max size: 10MB.</small>
+                                    <div class="upload-status" style="display: none; padding: 10px; border-radius: 4px;"></div>
                                 </form>
+                                
+                                <div class="uploaded-files" style="margin-top: 10px;">
+                                    {% if opportunityFiles[opp.id] is defined and opportunityFiles[opp.id]|length > 0 %}
+                                        <h5 style="color: #666; font-size: 0.9rem; margin-bottom: 8px;">Previously Uploaded Files:</h5>
+                                        <ul style="list-style: none; padding: 0; margin: 0;">
+                                            {% for file in opportunityFiles[opp.id] %}
+                                                <li style="display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid #f0f0f0;">
+                                                    <span style="font-size: 0.9rem;">{{ file.originalFilename }}</span>
+                                                    <a href="{{ path('rh_download_file', {'fileId': file.id}) }}" class="download-btn" style="color: #00b4ff; text-decoration: none; font-size: 0.9rem;">Download</a>
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                    {% endif %}
+                                </div>
                             </div>
                         {% endif %}
                     </div>
@@ -348,64 +361,7 @@
         return confirm(`Are you sure you want to delete the opportunity "${opportunityName}"? This action is irreversible.`);
     }
     
-    function uploadPdfFile(button) {
-        console.log('uploadPdfFile function called!');
-        
-        const form = button.closest('.pdf-upload-form');
-        const opportunityId = form.getAttribute('data-opportunity-id');
-        const fileInput = form.querySelector('input[type="file"]');
-        const file = fileInput.files[0];
-        
-        console.log('Upload details:', { opportunityId, file });
-        
-        if (!file) {
-            alert('Please select a PDF file to upload.');
-            return;
-        }
-        
-        if (file.type !== 'application/pdf') {
-            alert('Only PDF files are allowed.');
-            return;
-        }
-        
-        const formData = new FormData();
-        formData.append('pdfFile', file);
-        
-        // Show loading state
-        const originalText = button.innerHTML;
-        button.innerHTML = '📤 Uploading...';
-        button.disabled = true;
-        
-        console.log('Sending request to:', `/rh/upload-pdf/${opportunityId}`);
-        
-        fetch(`/rh/upload-pdf/${opportunityId}`, {
-            method: 'POST',
-            body: formData
-        })
-        .then(response => {
-            console.log('Response status:', response.status);
-            return response.json();
-        })
-        .then(data => {
-            console.log('Response data:', data);
-            if (data.success) {
-                alert('✅ PDF uploaded successfully! The admin has been notified.');
-                fileInput.value = ''; // Clear the file input
-                loadPdfFiles(opportunityId); // Reload the PDF list
-            } else {
-                alert('❌ Upload failed: ' + data.error);
-            }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            alert('❌ Upload failed. Please try again.');
-        })
-        .finally(() => {
-            // Restore button state
-            button.innerHTML = originalText;
-            button.disabled = false;
-        });
-    }
+
     
     document.addEventListener('DOMContentLoaded', function() {
         // Handle flash messages - make them persistent and add close button
@@ -547,28 +503,6 @@
             storedIndex++;
         }
         
-
-        
-        // Load PDF files for approved opportunities only
-        const approvedOpportunities = document.querySelectorAll('.opportunity-card');
-        approvedOpportunities.forEach(card => {
-            const decisionValue = card.querySelector('.detail-value span');
-            if (decisionValue && decisionValue.textContent.includes('✅ Approved')) {
-                const opportunityId = card.querySelector('.pdf-upload-form')?.getAttribute('data-opportunity-id');
-                if (opportunityId) {
-                    loadPdfFiles(opportunityId);
-                }
-            }
-        });
-        
-        // Debug: Check if PDF upload buttons exist
-        const pdfButtons = document.querySelectorAll('.btn-upload-pdf');
-        console.log('Found PDF upload buttons:', pdfButtons.length);
-        pdfButtons.forEach((btn, index) => {
-            console.log(`Button ${index}:`, btn);
-        });
-        
-        // Handle marking notifications as read
         // Handle marking notifications as read
         const markReadButtons = document.querySelectorAll('.mark-read-btn');
         markReadButtons.forEach(button => {
@@ -589,122 +523,10 @@
                 markNotificationAsRead(notificationId, this);
             });
         });
-        
-        document.querySelectorAll('.pdf-upload-form').forEach(form => {
-            form.addEventListener('submit', function(e) {
-                e.preventDefault();
-                const opportunityId = form.getAttribute('data-opportunity-id');
-                const fileInput = form.querySelector('input[type="file"]');
-                const file = fileInput.files[0];
-                if (!file) {
-                    alert('Please select a PDF file to upload.');
-                    return;
-                }
-                if (file.type !== 'application/pdf') {
-                    alert('Only PDF files are allowed.');
-                    return;
-                }
-                const formData = new FormData();
-                formData.append('pdfFile', file);
 
-                const button = form.querySelector('button[type="submit"]');
-                const originalText = button.innerHTML;
-                button.innerHTML = '📤 Uploading...';
-                button.disabled = true;
 
-                fetch(`/rh/upload-pdf/${opportunityId}`, {
-                    method: 'POST',
-                    body: formData
-                })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        alert('✅ PDF uploaded successfully!');
-                        fileInput.value = '';
-                    } else {
-                        alert('❌ Upload failed: ' + data.error);
-                    }
-                })
-                .catch(error => {
-                    alert('❌ Upload failed. Please try again.');
-                })
-                .finally(() => {
-                    button.innerHTML = originalText;
-                    button.disabled = false;
-                });
-            });
-        });
-        
-    }
-    
-    function loadPdfFiles(opportunityId) {
-        fetch(`/rh/get-pdf-files/${opportunityId}`)
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                const pdfList = document.querySelector(`.uploaded-pdfs[data-opportunity-id="${opportunityId}"]`);
-                if (pdfList) {
-                    if (data.files.length > 0) {
-                        pdfList.innerHTML = `
-                            <h5 style="color: #28a745; margin-bottom: 8px; font-weight: 600;">📋 Uploaded PDFs:</h5>
-                            ${data.files.map(file => `
-                                <div class="pdf-item" style="display: flex; justify-content: space-between; align-items: center; padding: 8px; background: white; border-radius: 6px; margin-bottom: 6px; border: 1px solid #ddd;">
-                                    <div style="flex: 1;">
-                                        <div style="font-weight: 600; color: #333; font-size: 0.9rem;">${file.originalFilename}</div>
-                                        <div style="font-size: 0.8rem; color: #666;">
-                                            Size: ${(file.size / 1024).toFixed(1)} KB | 
-                                            Uploaded: ${file.uploadedAt}
-                                        </div>
-                                    </div>
-                                    <div style="display: flex; gap: 4px;">
-                                        <a href="/rh/download-pdf/${file.id}" class="btn-download-pdf" style="background: #007bff; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; text-decoration: none;" title="Download PDF">📥</a>
-                                        <button class="btn-delete-pdf" data-file-id="${file.id}" style="background: #dc3545; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;" title="Delete PDF">🗑️</button>
-                                    </div>
-                                </div>
-                            `).join('')}
-                        `;
-                        
-                        // Add event listeners for delete buttons
-                        pdfList.querySelectorAll('.btn-delete-pdf').forEach(btn => {
-                            btn.addEventListener('click', function() {
-                                const fileId = this.getAttribute('data-file-id');
-                                if (confirm('Are you sure you want to delete this PDF file?')) {
-                                    deletePdfFile(fileId, opportunityId);
-                                }
-                            });
-                        });
-                    } else {
-                        pdfList.innerHTML = '<p style="color: #666; font-style: italic; margin: 0;">No PDF files uploaded yet.</p>';
-                    }
-                }
-            }
-        })
-        .catch(error => {
-            console.error('Error loading PDF files:', error);
-        });
-    }
-    
-    function deletePdfFile(fileId, opportunityId) {
-        fetch(`/rh/delete-pdf/${fileId}`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                alert('✅ PDF file deleted successfully!');
-                loadPdfFiles(opportunityId); // Reload the list
-            } else {
-                alert('❌ Failed to delete PDF: ' + data.error);
-            }
-        })
-        .catch(error => {
-            console.error('Error deleting PDF:', error);
-            alert('❌ Error deleting PDF file. Please try again.');
-        });
-    }
+
+
     
     function markNotificationAsRead(notificationId, notificationCard) {
         fetch(`{{ path('rh_mark_notification_read', {'id': 'PLACEHOLDER'}) }}`.replace('PLACEHOLDER', notificationId), {
@@ -739,7 +561,126 @@
             console.error('Error marking notification as read:', error);
         });
     }
-
-
+    
+    // Handle file upload forms
+    const fileUploadForms = document.querySelectorAll('.file-upload-form');
+    fileUploadForms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const opportunityId = this.getAttribute('data-opportunity-id');
+            const fileInput = this.querySelector('.file-input');
+            const uploadStatus = this.querySelector('.upload-status');
+            const uploadedFilesContainer = this.closest('.file-upload-section').querySelector('.uploaded-files');
+            
+            if (!fileInput.files.length) {
+                showUploadStatus(uploadStatus, 'Please select a file to upload', 'error');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            
+            // Show loading status
+            showUploadStatus(uploadStatus, 'Uploading file...', 'info');
+            
+            fetch(`{{ path('rh_upload_file', {'opportunityId': 'PLACEHOLDER'}) }}`.replace('PLACEHOLDER', opportunityId), {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showUploadStatus(uploadStatus, 'File uploaded successfully! The admin will be notified.', 'success');
+                    fileInput.value = ''; // Clear the file input
+                    
+                    // Add the new file to the list
+                    updateFilesList(uploadedFilesContainer, data.file);
+                } else {
+                    showUploadStatus(uploadStatus, `Error: ${data.error}`, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error uploading file:', error);
+                showUploadStatus(uploadStatus, 'An error occurred while uploading the file', 'error');
+            });
+        });
+    });
+    
+    function showUploadStatus(statusElement, message, type) {
+        statusElement.textContent = message;
+        statusElement.style.display = 'block';
+        
+        // Set background color based on status type
+        if (type === 'success') {
+            statusElement.style.backgroundColor = '#d4edda';
+            statusElement.style.color = '#155724';
+            statusElement.style.border = '1px solid #c3e6cb';
+        } else if (type === 'error') {
+            statusElement.style.backgroundColor = '#f8d7da';
+            statusElement.style.color = '#721c24';
+            statusElement.style.border = '1px solid #f5c6cb';
+        } else { // info
+            statusElement.style.backgroundColor = '#d1ecf1';
+            statusElement.style.color = '#0c5460';
+            statusElement.style.border = '1px solid #bee5eb';
+        }
+        
+        // Auto-hide after 5 seconds for success messages
+        if (type === 'success') {
+            setTimeout(() => {
+                statusElement.style.display = 'none';
+            }, 5000);
+        }
+    }
+    
+    function updateFilesList(container, fileData) {
+        // Check if the container already has a file list
+        let fileList = container.querySelector('ul');
+        let heading = container.querySelector('h5');
+        
+        // If no list exists, create one
+        if (!fileList) {
+            heading = document.createElement('h5');
+            heading.style.cssText = 'color: #666; font-size: 0.9rem; margin-bottom: 8px;';
+            heading.textContent = 'Previously Uploaded Files:';
+            container.appendChild(heading);
+            
+            fileList = document.createElement('ul');
+            fileList.style.cssText = 'list-style: none; padding: 0; margin: 0;';
+            container.appendChild(fileList);
+        }
+        
+        // Create a new list item for the file
+        const listItem = document.createElement('li');
+        listItem.style.cssText = 'display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid #f0f0f0;';
+        
+        // Add file name
+        const fileNameSpan = document.createElement('span');
+        fileNameSpan.style.fontSize = '0.9rem';
+        fileNameSpan.textContent = fileData.originalName;
+        listItem.appendChild(fileNameSpan);
+        
+        // Add download link (will be updated when page refreshes)
+        const downloadLink = document.createElement('a');
+        downloadLink.href = '#'; // Temporary link
+        downloadLink.className = 'download-btn';
+        downloadLink.style.cssText = 'color: #00b4ff; text-decoration: none; font-size: 0.9rem;';
+        downloadLink.textContent = 'Download';
+        downloadLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('Please refresh the page to download this newly uploaded file.');
+        });
+        listItem.appendChild(downloadLink);
+        
+        // Add the new item to the list
+        fileList.appendChild(listItem);
+        
+        // Make sure the container is visible
+        container.style.display = 'block';
+    }
+    
+    // Close the DOMContentLoaded event listener
+});
 </script>
-{% endblock %} 
+{% endblock %}

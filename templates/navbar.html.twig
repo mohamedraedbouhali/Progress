@@ -138,21 +138,21 @@
             <a href="{{ path('admin_home') }}" style="display:flex;align-items:center;text-decoration:none;cursor:pointer;" title="Cliquez pour accéder à la page d'accueil Admin">
                 <span class="avatar"></span>
                 <span class="user-name-or-email" id="navbar-name">
-                    {{ app.user.name }}
+                    {{ app.user is not null ? app.user.name : 'Admin' }}
                 </span>
             </a>
         {% elseif is_granted('ROLE_RH') %}
                                 <a href="{{ path('rh_dashboard') }}" style="display:flex;align-items:center;text-decoration:none;cursor:pointer;" title="Cliquez pour accéder à la page d'accueil RH">
                 <span class="avatar"></span>
                 <span class="user-name-or-email" id="navbar-name">
-                    {{ app.user.name }}
+                    {{ app.user is not null ? app.user.name : 'RH' }}
                 </span>
             </a>
         {% else %}
                                 <a href="{{ path('rh_dashboard') }}" style="display:flex;align-items:center;text-decoration:none;cursor:pointer;" title="Cliquez pour accéder à la page d'accueil">
                 <span class="avatar"></span>
                 <span class="user-name-or-email" id="navbar-name">
-                    {{ app.user.name }}
+                    {{ app.user is not null ? app.user.name : 'User' }}
                 </span>
             </a>
         {% endif %}
@@ -189,8 +189,8 @@
         }
         document.addEventListener('DOMContentLoaded', function() {
             // Ne pas utiliser localStorage pour le nom, utiliser uniquement les données de la session
-            var email = "{{ app.user.email|e('js') }}";
-            var userName = "{{ app.user.name|e('js') }}";
+            var email = "{{ app.user is not null ? app.user.email|e('js') : '' }}";
+            var userName = "{{ app.user is not null ? app.user.name|e('js') : '' }}";
             document.querySelectorAll('.user-name-or-email').forEach(function(el) {
                 el.textContent = userName && userName.trim() ? userName : email;
             });
