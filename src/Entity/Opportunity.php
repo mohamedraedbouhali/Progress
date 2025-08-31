@@ -5,6 +5,10 @@ namespace App\Entity;
 use App\Repository\OpportunityRepository;
 use Doctrine\ORM\Mapping as ORM;
 use App\Entity\User;
+use App\Entity\OpportunityFile;
+use App\Entity\Notification;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 
 #[ORM\Entity(repositoryClass: OpportunityRepository::class)]
 class Opportunity
@@ -43,6 +47,12 @@ class Opportunity
 
     #[ORM\Column(type: 'boolean', nullable: false, options: ['default' => false])]
     private ?bool $notifiedToAdmin = false;
+
+    #[ORM\OneToMany(mappedBy: 'opportunity', targetEntity: OpportunityFile::class, cascade: ['persist', 'remove'])]
+    private Collection $files;
+
+    #[ORM\OneToMany(mappedBy: 'opportunity', targetEntity: Notification::class, cascade: ['persist', 'remove'])]
+    private Collection $notifications;
 
     public function getId(): ?int
     {
@@ -162,6 +172,73 @@ class Opportunity
     public function setNotifiedToAdmin(?bool $notifiedToAdmin): self
     {
         $this->notifiedToAdmin = $notifiedToAdmin;
+
+        return $this;
+    }
+
+    public function __construct()
+    {
+        $this->notifiedToAdmin = false;
+        $this->files = new ArrayCollection();
+        $this->notifications = new ArrayCollection();
+    }
+
+    /**
+     * @return Collection<int, OpportunityFile>
+     */
+    public function getFiles(): Collection
+    {
+        return $this->files;
+    }
+
+    public function addFile(OpportunityFile $file): self
+    {
+        if (!$this->files->contains($file)) {
+            $this->files->add($file);
+            $file->setOpportunity($this);
+        }
+
+        return $this;
+    }
+
+    public function removeFile(OpportunityFile $file): self
+    {
+        if ($this->files->removeElement($file)) {
+            // set the owning side to null (unless already changed)
+            if ($file->getOpportunity() === $this) {
+                $file->setOpportunity(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Notification>
+     */
+    public function getNotifications(): Collection
+    {
+        return $this->notifications;
+    }
+
+    public function addNotification(Notification $notification): self
+    {
+        if (!$this->notifications->contains($notification)) {
+            $this->notifications->add($notification);
+            $notification->setOpportunity($this);
+        }
+
+        return $this;
+    }
+
+    public function removeNotification(Notification $notification): self
+    {
+        if ($this->notifications->removeElement($notification)) {
+            // set the owning side to null (unless already changed)
+            if ($notification->getOpportunity() === $this) {
+                $notification->setOpportunity(null);
+            }
+        }
 
         return $this;
     }

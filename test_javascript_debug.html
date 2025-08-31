@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Test JavaScript Debug</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 8px; }
+        .success { background: #d4edda; border-color: #c3e6cb; }
+        .error { background: #f8d7da; border-color: #f5c6cb; }
+        .info { background: #d1ecf1; border-color: #bee5eb; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Test JavaScript Debug - Upload PDF</h1>
+    
+    <div class="test-section info">
+        <h3>📋 Instructions de Test</h3>
+        <ol>
+            <li>Ouvrez la console du navigateur (F12)</li>
+            <li>Allez sur la page RH Dashboard</li>
+            <li>Cherchez une opportunité approuvée</li>
+            <li>Essayez d'uploader un PDF</li>
+            <li>Vérifiez les messages dans la console</li>
+        </ol>
+    </div>
+
+    <div class="test-section">
+        <h3>🧪 Test Formulaire Simulé</h3>
+        <form class="pdf-upload-form" data-opportunity-id="123" method="post" enctype="multipart/form-data">
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <input type="file" name="pdfFile" accept=".pdf" style="flex: 1; padding: 8px 12px; border: 2px solid #28a745; border-radius: 8px;">
+                <button type="submit" class="btn-upload-pdf" style="background: #28a745; color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer;">📤 Send PDF</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="test-section">
+        <h3>📊 Messages Attendus dans la Console</h3>
+        <ul>
+            <li><code>PDF upload form found: [object HTMLFormElement]</code></li>
+            <li><code>Form submit intercepted</code></li>
+            <li><code>Response received: [object Response]</code></li>
+            <li><code>Data received: {success: true, message: "..."}</code></li>
+        </ul>
+    </div>
+
+    <div class="test-section error">
+        <h3>❌ Problèmes Possibles</h3>
+        <ul>
+            <li><strong>Pas de "PDF upload form found"</strong> → Le JavaScript ne trouve pas le formulaire</li>
+            <li><strong>Pas de "Form submit intercepted"</strong> → L'événement submit n'est pas intercepté</li>
+            <li><strong>Page se recharge avec JSON</strong> → Le preventDefault() ne fonctionne pas</li>
+            <li><strong>Erreur CORS ou 404</strong> → Problème de route ou de serveur</li>
+        </ul>
+    </div>
+
+    <div class="test-section success">
+        <h3>✅ Solutions</h3>
+        <ul>
+            <li><strong>Vérifier que le JavaScript se charge</strong> → Regarder les erreurs dans la console</li>
+            <li><strong>Vérifier le sélecteur CSS</strong> → <code>.pdf-upload-form</code> doit exister</li>
+            <li><strong>Vérifier l'ordre de chargement</strong> → Le JavaScript doit s'exécuter après le DOM</li>
+            <li><strong>Tester avec un formulaire simple</strong> → Utiliser ce formulaire de test</li>
+        </ul>
+    </div>
+
+    <script>
+        console.log('🧪 Test JavaScript chargé');
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 DOM chargé, recherche des formulaires...');
+            
+            const forms = document.querySelectorAll('.pdf-upload-form');
+            console.log('📋 Formulaires trouvés:', forms.length);
+            
+            forms.forEach((form, index) => {
+                console.log(`📄 Formulaire ${index + 1}:`, form);
+                console.log('   - data-opportunity-id:', form.getAttribute('data-opportunity-id'));
+                console.log('   - method:', form.getAttribute('method'));
+                console.log('   - enctype:', form.getAttribute('enctype'));
+                
+                form.addEventListener('submit', function(e) {
+                    console.log('🎯 Form submit intercepted for form', index + 1);
+                    e.preventDefault();
+                    
+                    const fileInput = form.querySelector('input[type="file"]');
+                    const file = fileInput.files[0];
+                    
+                    if (!file) {
+                        console.log('❌ Aucun fichier sélectionné');
+                        alert('Please select a PDF file to upload.');
+                        return;
+                    }
+                    
+                    console.log('📄 Fichier sélectionné:', file.name, file.type, file.size);
+                    
+                    if (file.type !== 'application/pdf') {
+                        console.log('❌ Type de fichier invalide:', file.type);
+                        alert('Only PDF files are allowed.');
+                        return;
+                    }
+                    
+                    // Simuler l'upload
+                    console.log('🚀 Simulation d\'upload...');
+                    alert('✅ Test réussi ! Le JavaScript fonctionne correctement.');
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -51,34 +51,43 @@
     .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0, 180, 255, 0.3); color: #0077b6; }
     .opportunity-card { 
         background: #fff;
-        border-radius: 20px;
-        padding: 24px;
-        box-shadow: 0 4px 20px rgba(0, 180, 255, 0.08);
-        border: 2px solid #f0f8ff;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e0e0e0;
         transition: all 0.3s ease;
         position: relative;
         overflow: hidden;
-        margin-bottom: 20px;
+        margin-bottom: 16px;
     }
-    .opportunity-card::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 4px;
-        background: linear-gradient(90deg, #00b4ff 0%, #ffe066 100%);
+    .opportunity-card:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15); }
+    .opportunity-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .opportunity-title { font-size: 1.4rem; font-weight: 700; color: #007bff; margin-bottom: 2px; }
+    .opportunity-company { font-size: 0.9rem; color: #666; font-weight: 500; }
+    .opportunity-actions { display: flex; gap: 8px; align-items: center; }
+    .btn-delete { 
+        background: #dc3545; 
+        color: white; 
+        border: none; 
+        padding: 8px 12px; 
+        border-radius: 6px; 
+        cursor: pointer; 
+        font-size: 0.9rem; 
+        font-weight: 600; 
+        transition: all 0.3s ease; 
+        text-decoration: none;
+        display: inline-block;
     }
-    .opportunity-card:hover { transform: translateY(-4px); box-shadow: 0 8px 32px rgba(0, 180, 255, 0.15); }
-    .opportunity-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; }
-    .opportunity-actions { display: flex; gap: 10px; align-items: center; }
-    .btn-delete { background: #ff4757; color: white; border: none; padding: 6px 18px; border-radius: 20px; cursor: pointer; font-size: 1rem; font-weight: 700; transition: all 0.3s ease; }
-    .btn-delete:hover { background: #ff3742; transform: translateY(-1px); box-shadow: 0 5px 15px rgba(255, 71, 87, 0.3); }
-    .btn-edit { background: linear-gradient(90deg, #ffe066 0%, #00b4ff 100%); color: #222; border: none; padding: 6px 18px; border-radius: 20px; cursor: pointer; font-size: 1rem; font-weight: 700; transition: all 0.3s ease; }
-    .btn-edit:hover { background: linear-gradient(90deg, #fffbe0 0%, #00b4ff 100%); color: #0077b6; }
-    .btn-inform-admin { background: linear-gradient(90deg, #28a745 0%, #20c997 100%); color: white; border: none; padding: 6px 18px; border-radius: 20px; cursor: pointer; font-size: 1rem; font-weight: 700; transition: all 0.3s ease; }
-    .btn-inform-admin:hover { background: linear-gradient(90deg, #218838 0%, #1ea085 100%); color: white; transform: translateY(-1px); box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3); }
-    .btn-inform-admin:disabled { background: #6c757d; color: #adb5bd; cursor: not-allowed; transform: none; box-shadow: none; }
+    .btn-delete:hover { 
+        background: #c82333; 
+        transform: translateY(-1px); 
+        box-shadow: 0 2px 8px rgba(220, 53, 69, 0.3);
+    }
+    .btn-edit { background: linear-gradient(90deg, #ffc107 0%, #fd7e14 100%); color: #222; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 0.9rem; font-weight: 600; transition: all 0.3s ease; }
+    .btn-edit:hover { background: linear-gradient(90deg, #e0a800 0%, #e8590c 100%); color: #222; }
+    .btn-inform-admin { background: #28a745; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 0.9rem; font-weight: 600; transition: all 0.3s ease; }
+    .btn-inform-admin:hover { background: #218838; transform: translateY(-1px); }
+    .btn-inform-admin:disabled { background: #6c757d; color: #adb5bd; cursor: not-allowed; transform: none; }
     .btn-save-notifications { background: linear-gradient(90deg, #28a745 0%, #20c997 100%); color: white; border: none; padding: 13px 36px; border-radius: 30px; cursor: pointer; font-weight: 700; font-size: 1.1rem; transition: all 0.3s, box-shadow 0.2s; box-shadow: 0 2px 8px rgba(40,167,69,0.10); outline: none; }
     .btn-save-notifications:hover { background: linear-gradient(90deg, #218838 0%, #1ea085 100%); color: white; box-shadow: 0 4px 16px rgba(40,167,69,0.16); transform: translateY(-2px) scale(1.04); }
     .inform-admin-checkbox { transition: all 0.3s ease; }
@@ -86,14 +95,47 @@
     .inform-admin-checkbox input[type="checkbox"]:disabled { opacity: 0.6; cursor: not-allowed; }
     .opportunity-title { font-size: 1.3rem; font-weight: 800; color: #00b4ff; margin-bottom: 4px; }
     .opportunity-company { font-size: 1rem; color: #666; font-weight: 600; }
-    .opportunity-details { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .opportunity-details { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
     .detail-item { display: flex; flex-direction: column; }
-    .detail-label { font-size: 0.9rem; color: #888; font-weight: 600; margin-bottom: 4px; }
-    .detail-value { font-size: 1rem; color: #222; font-weight: 700; }
-    .value-amount { color: #00b4ff; }
-    .opportunity-description { color: #666; font-size: 0.95rem; line-height: 1.5; margin-bottom: 16px; }
+    .detail-label { font-size: 0.85rem; color: #666; font-weight: 600; margin-bottom: 3px; }
+    .detail-value { font-size: 0.95rem; color: #333; font-weight: 600; }
+    .value-amount { color: #007bff; }
+    .opportunity-description { color: #666; font-size: 0.9rem; line-height: 1.4; margin-bottom: 12px; }
     .probability-bar { width: 100%; height: 6px; background: #f0f0f0; border-radius: 3px; overflow: hidden; margin-top: 5px; }
     .probability-fill { height: 100%; background: linear-gradient(90deg, #ff4444, #ffaa00, #00aa00); border-radius: 3px; transition: width 0.8s ease; }
+
+
+
+
+    
+    /* Flash message animations */
+    @keyframes slideIn {
+        from {
+            transform: translateY(-20px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+    
+    .flash-message {
+        position: relative;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        border-left: 4px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .flash-message::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 12px 12px 0 0;
+    }
 
     @media (max-width: 768px) {
         .container { margin: 40px 15px 0 15px; padding: 10px; }
@@ -112,20 +154,51 @@
 <div class="container">
     <div class="main-content">
         <section class="opportunities-section">
-            {% for message in app.flashes('success') %}
-                <div style="background: linear-gradient(135deg, #4caf50 0%, #8bc34a 100%); color: white; padding: 15px 20px; border-radius: 12px; margin-bottom: 20px; text-align: center; font-weight: 600;">
-                    {{ message }}
-                </div>
+            {% set success_messages = app.flashes('success') %}
+{% set unique_success_messages = [] %}
+{% for message in success_messages %}
+    {% if message not in unique_success_messages %}
+        {% set unique_success_messages = unique_success_messages|merge([message]) %}
+        <div class="flash-message success" id="flash-{{ loop.index }}" style="background: linear-gradient(135deg, #4caf50 0%, #8bc34a 100%); color: white; padding: 15px 20px; border-radius: 12px; margin-bottom: 20px; text-align: center; font-weight: 600; animation: slideIn 0.5s ease-out; position: relative;">
+            <span style="display: block; margin-right: 30px;">{{ message }}</span>
+        </div>
+    {% endif %}
+{% endfor %}
+            {% set error_messages = app.flashes('error') %}
+            {% set unique_error_messages = [] %}
+            {% for message in error_messages %}
+                {% if message not in unique_error_messages %}
+                    {% set unique_error_messages = unique_error_messages|merge([message]) %}
+                    <div class="flash-message error" id="flash-{{ loop.index }}" style="background: linear-gradient(135deg, #ff4757 0%, #ff3742 100%); color: white; padding: 15px 20px; border-radius: 12px; margin-bottom: 20px; text-align: center; font-weight: 600; animation: slideIn 0.5s ease-out; position: relative;">
+                        <span style="display: block; margin-right: 30px;">{{ message }}</span>
+                    </div>
+                {% endif %}
             {% endfor %}
-            {% for message in app.flashes('error') %}
-                <div style="background: linear-gradient(135deg, #ff4757 0%, #ff3742 100%); color: white; padding: 15px 20px; border-radius: 12px; margin-bottom: 20px; text-align: center; font-weight: 600;">
-                    {{ message }}
-                </div>
+            {% set warning_messages = app.flashes('warning') %}
+            {% set unique_warning_messages = [] %}
+            {% for message in warning_messages %}
+                {% if message not in unique_warning_messages %}
+                    {% set unique_warning_messages = unique_warning_messages|merge([message]) %}
+                    <div class="flash-message warning" id="flash-{{ loop.index }}" style="background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%); color: white; padding: 15px 20px; border-radius: 12px; margin-bottom: 20px; text-align: center; font-weight: 600; animation: slideIn 0.5s ease-out; position: relative;">
+                        <span style="display: block; margin-right: 30px;">{{ message }}</span>
+                    </div>
+                {% endif %}
+            {% endfor %}
+            
+            {% set info_messages = app.flashes('info') %}
+            {% set unique_info_messages = [] %}
+            {% for message in info_messages %}
+                {% if message not in unique_info_messages %}
+                    {% set unique_info_messages = unique_info_messages|merge([message]) %}
+                    <div class="flash-message info" id="flash-{{ loop.index }}" style="background: linear-gradient(135deg, #17a2b8 0%, #20c997 100%); color: white; padding: 15px 20px; border-radius: 12px; margin-bottom: 20px; text-align: center; font-weight: 600; animation: slideIn 0.5s ease-out; position: relative;">
+                        <span style="display: block; margin-right: 30px;">{{ message }}</span>
+                    </div>
+                {% endif %}
             {% endfor %}
             <div class="section-header">
                 <h2>Opportunities</h2>
                 <div style="display: flex; gap: 10px; align-items: center;">
-                    <a href="{{ path('rh_test_email') }}" class="btn-test-email" style="background: linear-gradient(90deg, #ff6b6b 0%, #ee5a24 100%); color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer; font-weight: 700; font-size: 0.9rem; transition: all 0.3s ease; text-decoration: none;">
+                    <a href="{{ path('rh_test_email') }}" class="btn-primary" style="text-decoration: none; display: inline-block; background: linear-gradient(135deg, #17a2b8 0%, #20c997 100%);">
                         📧 Test Email
                     </a>
                     <a href="{{ path('rh_add_opportunity_page') }}" class="btn-primary" style="text-decoration: none; display: inline-block;">
@@ -133,6 +206,49 @@
                     </a>
                 </div>
             </div>
+            
+            <!-- Notifications Section -->
+            {% if notifications|length > 0 %}
+                <div class="notifications-section" style="margin-bottom: 30px;">
+                    <h3 style="color: #00b4ff; font-size: 1.5rem; margin-bottom: 15px;">🔔 New Notifications</h3>
+                    {% for notification in notifications %}
+                        <div class="notification-card" data-notification-id="{{ notification.id }}" style="
+                            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+                            border: 2px solid #ffc107;
+                            border-radius: 12px;
+                            padding: 16px;
+                            margin-bottom: 12px;
+                            position: relative;
+                            cursor: pointer;
+                            transition: all 0.3s ease;
+                        ">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                                <div>
+                                    <p style="margin: 0; color: #856404; font-weight: 600; font-size: 1rem;">
+                                        {{ notification.message }}
+                                    </p>
+                                    <small style="color: #856404; opacity: 0.8;">
+                                        {{ notification.createdAt|date('Y-m-d H:i') }}
+                                    </small>
+                                </div>
+                                <button class="mark-read-btn" style="
+                                    background: #28a745;
+                                    color: white;
+                                    border: none;
+                                    border-radius: 50%;
+                                    width: 24px;
+                                    height: 24px;
+                                    cursor: pointer;
+                                    font-size: 12px;
+                                    display: flex;
+                                    align-items: center;
+                                    justify-content: center;
+                                " title="Mark as read">✓</button>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
             <div id="opportunitiesList">
                 {% for opp in opportunities %}
                     <div class="opportunity-card">
@@ -151,24 +267,44 @@
                                         {% endif %}
                                     </button>
                                 </form>
-                                <form method="post" action="{{ path('rh_delete_opportunity', {'id': opp.id}) }}" style="display:inline;">
+                                <form method="post" action="{{ path('rh_delete_opportunity', {'id': opp.id}) }}" style="display:inline;" onsubmit="return confirmDelete('{{ opp.name }}')">
                                     <button type="submit" class="btn-delete" title="Delete this opportunity">🗑️</button>
                                 </form>
-                                <a href="{{ path('rh_edit_opportunity', {'id': opp.id}) }}" class="btn-edit" title="Edit this opportunity">✏️</a>
+                                <a href="{{ path('rh_edit_opportunity_page', {'id': opp.id}) }}" class="btn-edit" title="Edit this opportunity">📊</a>
                             </div>
                         </div>
+                        
+
                         <div class="opportunity-details">
                             <div class="detail-item">
                                 <span class="detail-label">👤 Contact:</span>
                                 <span class="detail-value">{{ opp.contact }}</span>
                             </div>
                             <div class="detail-item">
-                                <span class="detail-label">💰 Value:</span>
-                                <span class="detail-value value-amount">{{ opp.value }} DT</span>
-                            </div>
-                            <div class="detail-item">
                                 <span class="detail-label">📅 Deadline:</span>
                                 <span class="detail-value">{{ opp.closeDate ? opp.closeDate|date('Y-m-d') : '' }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">🎯 Decision:</span>
+                                <span class="detail-value">
+                                    {% if opp.status == '✅ Approved' %}
+                                        <span style="color: #28a745; font-weight: 600;">✅ Approved</span>
+                                    {% elseif opp.status == '❌ Rejected' %}
+                                        <span style="color: #ff4757; font-weight: 600;">❌ Rejected</span>
+                                    {% elseif opp.status == '⏳ Pending' %}
+                                        <span style="color: #ffc107; font-weight: 600;">⏳ Pending</span>
+                                    {% elseif opp.status == '🔍 Under Review' %}
+                                        <span style="color: #00b4ff; font-weight: 600;">🔍 Under Review</span>
+                                    {% else %}
+                                        <span style="color: #6c757d; font-weight: 600;">📋 Not Set</span>
+                                    {% endif %}
+                                </span>
+                            </div>
+                            
+
+                            <div class="detail-item">
+                                <span class="detail-label">💰 Value:</span>
+                                <span class="detail-value value-amount">{{ opp.value }} DT</span>
                             </div>
                             <div class="detail-item">
                                 <span class="detail-label">📧 Admin Status:</span>
@@ -180,25 +316,36 @@
                                     {% endif %}
                                 </span>
                             </div>
-                            <div class="detail-item">
-                                <span class="detail-label">🎯 Decision:</span>
-                                <span class="detail-value">
-                                    {% if opp.status == 'approved' %}
-                                        <span style="color: #28a745; font-weight: 600;">✅ Approved</span>
-                                    {% elseif opp.status == 'rejected' %}
-                                        <span style="color: #ff4757; font-weight: 600;">❌ Rejected</span>
-                                    {% elseif opp.status == 'pending' %}
-                                        <span style="color: #ffc107; font-weight: 600;">⏳ Pending</span>
-                                    {% elseif opp.status == 'under_review' %}
-                                        <span style="color: #00b4ff; font-weight: 600;">🔍 Under Review</span>
-                                    {% else %}
-                                        <span style="color: #6c757d; font-weight: 600;">📋 Not Set</span>
-                                    {% endif %}
-                                </span>
-                            </div>
                         </div>
                         {% if opp.description %}
                             <div class="opportunity-description">{{ opp.description }}</div>
+                        {% endif %}
+
+                        {% if opp.status == '✅ Approved' %}
+                            <div class="file-upload-section" style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed #e0e0e0;">
+                                <h4 style="color: #28a745; font-size: 1.1rem; margin-bottom: 10px;">📄 Upload File for Admin</h4>
+                                <form class="file-upload-form" data-opportunity-id="{{ opp.id }}" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 10px;">
+                                    <div style="display: flex; gap: 10px; align-items: center;">
+                                        <input type="file" name="file" class="file-input" style="flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                                        <button type="submit" class="upload-btn" style="background: #28a745; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: 600;">Send to Admin</button>
+                                    </div>
+                                    <div class="upload-status" style="display: none; padding: 10px; border-radius: 4px;"></div>
+                                </form>
+                                
+                                <div class="uploaded-files" style="margin-top: 10px;">
+                                    {% if opportunityFiles[opp.id] is defined and opportunityFiles[opp.id]|length > 0 %}
+                                        <h5 style="color: #666; font-size: 0.9rem; margin-bottom: 8px;">Previously Uploaded Files:</h5>
+                                        <ul style="list-style: none; padding: 0; margin: 0;">
+                                            {% for file in opportunityFiles[opp.id] %}
+                                                <li style="display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid #f0f0f0;">
+                                                    <span style="font-size: 0.9rem;">{{ file.originalFilename }}</span>
+                                                    <a href="{{ path('rh_download_file', {'fileId': file.id}) }}" class="download-btn" style="color: #00b4ff; text-decoration: none; font-size: 0.9rem;">Download</a>
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                    {% endif %}
+                                </div>
+                            </div>
                         {% endif %}
                     </div>
                 {% else %}
@@ -208,4 +355,332 @@
         </section>
     </div>
 </div>
-{% endblock %} 
+
+<script>
+    function confirmDelete(opportunityName) {
+        return confirm(`Are you sure you want to delete the opportunity "${opportunityName}"? This action is irreversible.`);
+    }
+    
+
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        // Handle flash messages - make them persistent and add close button
+        const flashMessages = document.querySelectorAll('.flash-message');
+        flashMessages.forEach((message, index) => {
+            // Add close button
+            const closeBtn = document.createElement('button');
+            closeBtn.innerHTML = '×';
+            closeBtn.style.cssText = `
+                position: absolute;
+                top: 5px;
+                right: 10px;
+                background: none;
+                border: none;
+                color: white;
+                font-size: 20px;
+                cursor: pointer;
+                font-weight: bold;
+                opacity: 0.8;
+                transition: opacity 0.3s;
+                z-index: 1000;
+            `;
+            closeBtn.addEventListener('mouseenter', () => closeBtn.style.opacity = '1');
+            closeBtn.addEventListener('mouseleave', () => closeBtn.style.opacity = '0.8');
+            closeBtn.addEventListener('click', () => {
+                message.style.transform = 'translateY(-20px)';
+                message.style.opacity = '0';
+                message.style.transition = 'all 0.3s ease';
+                setTimeout(() => {
+                    if (message.parentNode) {
+                        message.remove();
+                    }
+                }, 300);
+            });
+            message.appendChild(closeBtn);
+            
+            // Store message in sessionStorage to prevent it from disappearing on page refresh
+            const messageText = message.querySelector('span').textContent;
+            sessionStorage.setItem(`flash_message_${index}`, messageText);
+            sessionStorage.setItem(`flash_type_${index}`, message.className.includes('success') ? 'success' : 
+                                                      message.className.includes('error') ? 'error' : 
+                                                      message.className.includes('warning') ? 'warning' : 'info');
+            
+            // Auto-hide after 15 seconds (increased from 8)
+            setTimeout(() => {
+                if (message.parentNode) {
+                    message.style.transform = 'translateY(-20px)';
+                    message.style.opacity = '0';
+                    message.style.transition = 'all 0.3s ease';
+                    setTimeout(() => {
+                        if (message.parentNode) {
+                            message.remove();
+                        }
+                    }, 300);
+                }
+            }, 15000);
+        });
+        
+        // Check for stored flash messages on page load
+        let storedIndex = 0;
+        while (sessionStorage.getItem(`flash_message_${storedIndex}`)) {
+            const messageText = sessionStorage.getItem(`flash_message_${storedIndex}`);
+            const messageType = sessionStorage.getItem(`flash_type_${storedIndex}`);
+            
+            // Create and display the message
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `flash-message ${messageType}`;
+            messageDiv.style.cssText = `
+                background: ${messageType === 'success' ? 'linear-gradient(135deg, #4caf50 0%, #8bc34a 100%)' :
+                             messageType === 'error' ? 'linear-gradient(135deg, #ff4757 0%, #ff3742 100%)' :
+                             messageType === 'warning' ? 'linear-gradient(135deg, #ffc107 0%, #ff9800 100%)' :
+                             'linear-gradient(135deg, #17a2b8 0%, #20c997 100%)'};
+                color: white;
+                padding: 15px 20px;
+                border-radius: 12px;
+                margin-bottom: 20px;
+                text-align: center;
+                font-weight: 600;
+                animation: slideIn 0.5s ease-out;
+                position: relative;
+            `;
+            messageDiv.innerHTML = `<span style="display: block; margin-right: 30px;">${messageText}</span>`;
+            
+            // Insert at the beginning of the opportunities section
+            const opportunitiesSection = document.querySelector('.opportunities-section');
+            opportunitiesSection.insertBefore(messageDiv, opportunitiesSection.firstChild);
+            
+            // Add close button to stored message
+            const closeBtn = document.createElement('button');
+            closeBtn.innerHTML = '×';
+            closeBtn.style.cssText = `
+                position: absolute;
+                top: 5px;
+                right: 10px;
+                background: none;
+                border: none;
+                color: white;
+                font-size: 20px;
+                cursor: pointer;
+                font-weight: bold;
+                opacity: 0.8;
+                transition: opacity 0.3s;
+                z-index: 1000;
+            `;
+            closeBtn.addEventListener('mouseenter', () => closeBtn.style.opacity = '1');
+            closeBtn.addEventListener('mouseleave', () => closeBtn.style.opacity = '0.8');
+            closeBtn.addEventListener('click', () => {
+                messageDiv.style.transform = 'translateY(-20px)';
+                messageDiv.style.opacity = '0';
+                messageDiv.style.transition = 'all 0.3s ease';
+                setTimeout(() => {
+                    if (messageDiv.parentNode) {
+                        messageDiv.remove();
+                    }
+                }, 300);
+                // Remove from sessionStorage
+                sessionStorage.removeItem(`flash_message_${storedIndex}`);
+                sessionStorage.removeItem(`flash_type_${storedIndex}`);
+            });
+            messageDiv.appendChild(closeBtn);
+            
+            // Auto-hide stored message after 15 seconds
+            setTimeout(() => {
+                if (messageDiv.parentNode) {
+                    messageDiv.style.transform = 'translateY(-20px)';
+                    messageDiv.style.opacity = '0';
+                    messageDiv.style.transition = 'all 0.3s ease';
+                    setTimeout(() => {
+                        if (messageDiv.parentNode) {
+                            messageDiv.remove();
+                        }
+                    }, 300);
+                }
+                // Remove from sessionStorage
+                sessionStorage.removeItem(`flash_message_${storedIndex}`);
+                sessionStorage.removeItem(`flash_type_${storedIndex}`);
+            }, 15000);
+            
+            storedIndex++;
+        }
+        
+        // Handle marking notifications as read
+        const markReadButtons = document.querySelectorAll('.mark-read-btn');
+        markReadButtons.forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const notificationCard = this.closest('.notification-card');
+                const notificationId = notificationCard.getAttribute('data-notification-id');
+                
+                markNotificationAsRead(notificationId, notificationCard);
+            });
+        });
+        
+        // Handle clicking on notification cards
+        const notificationCards = document.querySelectorAll('.notification-card');
+        notificationCards.forEach(card => {
+            card.addEventListener('click', function() {
+                const notificationId = this.getAttribute('data-notification-id');
+                markNotificationAsRead(notificationId, this);
+            });
+        });
+
+
+
+
+    
+    function markNotificationAsRead(notificationId, notificationCard) {
+        fetch(`{{ path('rh_mark_notification_read', {'id': 'PLACEHOLDER'}) }}`.replace('PLACEHOLDER', notificationId), {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Animate the notification card out
+                notificationCard.style.transform = 'translateX(100%)';
+                notificationCard.style.opacity = '0';
+                notificationCard.style.transition = 'all 0.3s ease';
+                
+                setTimeout(() => {
+                    notificationCard.remove();
+                    
+                    // Check if there are no more notifications
+                    const remainingNotifications = document.querySelectorAll('.notification-card');
+                    if (remainingNotifications.length === 0) {
+                        const notificationsSection = document.querySelector('.notifications-section');
+                        if (notificationsSection) {
+                            notificationsSection.remove();
+                        }
+                    }
+                }, 300);
+            }
+        })
+        .catch(error => {
+            console.error('Error marking notification as read:', error);
+        });
+    }
+    
+    // Handle file upload forms
+    const fileUploadForms = document.querySelectorAll('.file-upload-form');
+    fileUploadForms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const opportunityId = this.getAttribute('data-opportunity-id');
+            const fileInput = this.querySelector('.file-input');
+            const uploadStatus = this.querySelector('.upload-status');
+            const uploadedFilesContainer = this.closest('.file-upload-section').querySelector('.uploaded-files');
+            
+            if (!fileInput.files.length) {
+                showUploadStatus(uploadStatus, 'Please select a file to upload', 'error');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            
+            // Show loading status
+            showUploadStatus(uploadStatus, 'Uploading file...', 'info');
+            
+            fetch(`{{ path('rh_upload_file', {'opportunityId': 'PLACEHOLDER'}) }}`.replace('PLACEHOLDER', opportunityId), {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showUploadStatus(uploadStatus, 'File uploaded successfully! The admin will be notified.', 'success');
+                    fileInput.value = ''; // Clear the file input
+                    
+                    // Add the new file to the list
+                    updateFilesList(uploadedFilesContainer, data.file);
+                } else {
+                    showUploadStatus(uploadStatus, `Error: ${data.error}`, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error uploading file:', error);
+                showUploadStatus(uploadStatus, 'An error occurred while uploading the file', 'error');
+            });
+        });
+    });
+    
+    function showUploadStatus(statusElement, message, type) {
+        statusElement.textContent = message;
+        statusElement.style.display = 'block';
+        
+        // Set background color based on status type
+        if (type === 'success') {
+            statusElement.style.backgroundColor = '#d4edda';
+            statusElement.style.color = '#155724';
+            statusElement.style.border = '1px solid #c3e6cb';
+        } else if (type === 'error') {
+            statusElement.style.backgroundColor = '#f8d7da';
+            statusElement.style.color = '#721c24';
+            statusElement.style.border = '1px solid #f5c6cb';
+        } else { // info
+            statusElement.style.backgroundColor = '#d1ecf1';
+            statusElement.style.color = '#0c5460';
+            statusElement.style.border = '1px solid #bee5eb';
+        }
+        
+        // Auto-hide after 5 seconds for success messages
+        if (type === 'success') {
+            setTimeout(() => {
+                statusElement.style.display = 'none';
+            }, 5000);
+        }
+    }
+    
+    function updateFilesList(container, fileData) {
+        // Check if the container already has a file list
+        let fileList = container.querySelector('ul');
+        let heading = container.querySelector('h5');
+        
+        // If no list exists, create one
+        if (!fileList) {
+            heading = document.createElement('h5');
+            heading.style.cssText = 'color: #666; font-size: 0.9rem; margin-bottom: 8px;';
+            heading.textContent = 'Previously Uploaded Files:';
+            container.appendChild(heading);
+            
+            fileList = document.createElement('ul');
+            fileList.style.cssText = 'list-style: none; padding: 0; margin: 0;';
+            container.appendChild(fileList);
+        }
+        
+        // Create a new list item for the file
+        const listItem = document.createElement('li');
+        listItem.style.cssText = 'display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid #f0f0f0;';
+        
+        // Add file name
+        const fileNameSpan = document.createElement('span');
+        fileNameSpan.style.fontSize = '0.9rem';
+        fileNameSpan.textContent = fileData.originalName;
+        listItem.appendChild(fileNameSpan);
+        
+        // Add download link (will be updated when page refreshes)
+        const downloadLink = document.createElement('a');
+        downloadLink.href = '#'; // Temporary link
+        downloadLink.className = 'download-btn';
+        downloadLink.style.cssText = 'color: #00b4ff; text-decoration: none; font-size: 0.9rem;';
+        downloadLink.textContent = 'Download';
+        downloadLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('Please refresh the page to download this newly uploaded file.');
+        });
+        listItem.appendChild(downloadLink);
+        
+        // Add the new item to the list
+        fileList.appendChild(listItem);
+        
+        // Make sure the container is visible
+        container.style.display = 'block';
+    }
+    
+    // Close the DOMContentLoaded event listener
+});
+</script>
+{% endblock %}

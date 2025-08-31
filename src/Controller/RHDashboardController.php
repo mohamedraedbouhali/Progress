@@ -6,16 +6,22 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use App\Entity\Opportunity;
+use App\Entity\User;
+
 use App\Repository\OpportunityRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
+
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Repository\UserRepository;
+use App\Repository\NotificationRepository;
+use App\Repository\OpportunityFileRepository;
 use Symfony\Bridge\Twig\Attribute\Template;
 use Twig\Environment;
+use App\Entity\OpportunityFile;
 
 class RHDashboardController extends AbstractController
 {
@@ -27,11 +33,21 @@ class RHDashboardController extends AbstractController
     }
 
     #[Route('/rh/dashboard', name: 'rh_dashboard')]
-    public function dashboard(OpportunityRepository $opportunityRepository): Response
+        public function dashboard(OpportunityRepository $opportunityRepository, NotificationRepository $notificationRepository, OpportunityFileRepository $fileRepository): Response
     {
         $opportunities = $opportunityRepository->findAll();
+        $notifications = $notificationRepository->findUnreadByUser($this->getUser());
+
+        // Get files for each opportunity
+        $opportunityFiles = [];
+        foreach ($opportunities as $opportunity) {
+            $opportunityFiles[$opportunity->getId()] = $fileRepository->findByOpportunity($opportunity);
+        }
+
         return $this->render('rh_dashboard.html.twig', [
-            'opportunities' => $opportunities
+            'opportunities' => $opportunities,
+            'notifications' => $notifications,
+            'opportunityFiles' => $opportunityFiles
         ]);
     }
 
@@ -41,69 +57,136 @@ class RHDashboardController extends AbstractController
         return $this->render('rh_add_opportunity.html.twig');
     }
 
+    #[Route('/rh/mark-notification-read/{id}', name: 'rh_mark_notification_read', methods: ['POST'])]
+    public function markNotificationAsRead(
+        int $id,
+        NotificationRepository $notificationRepository,
+        EntityManagerInterface $entityManager
+    ): JsonResponse {
+        $notification = $notificationRepository->find($id);
+        
+        if (!$notification || $notification->getRecipient() !== $this->getUser()) {
+            return new JsonResponse(['success' => false, 'message' => 'Notification not found'], 404);
+        }
+        
+        $notification->setIsRead(true);
+        $entityManager->persist($notification);
+        $entityManager->flush();
+        
+        return new JsonResponse(['success' => true]);
+    }
+
     #[Route('/rh/add-opportunity', name: 'rh_add_opportunity', methods: ['POST'])]
-    public function addOpportunity(Request $request, EntityManagerInterface $entityManager, MailerInterface $mailer): Response
+    public function addOpportunity(Request $request, EntityManagerInterface $entityManager, OpportunityFileRepository $fileRepository): Response
     {
         $opportunity = new Opportunity();
         $opportunity->setName($request->request->get('opportunityName'));
         $opportunity->setCompany($request->request->get('companyName'));
         $opportunity->setContact($request->request->get('contactPerson'));
         $opportunity->setValue((int)$request->request->get('opportunityValue'));
-        $opportunity->setCloseDate(new \DateTime($request->request->get('closeDate')));
+        $opportunity->setCloseDate(new \DateTime($request->request->get('closeDate'), new \DateTimeZone('Africa/Tunis')));
         $opportunity->setDescription($request->request->get('description') ?: '');
         $opportunity->setStatus('en cours');
         $opportunity->setCreatedBy($this->getUser());
+        $opportunity->setNotifiedToAdmin(false);
         
-        // Check if admin should be informed immediately
-        $informAdmin = $request->request->has('informAdmin');
-        $opportunity->setNotifiedToAdmin($informAdmin);
-
         $entityManager->persist($opportunity);
         $entityManager->flush();
         
-        // Send email to admin if checkbox is checked
-        if ($informAdmin) {
+        // Handle PDF file upload if provided
+        $uploadedFile = $request->files->get('pdfFile');
+        if ($uploadedFile) {
             try {
-                $email = (new Email())
-                    //->from($this->getParameter('app.email_sender'))
-                    //->to('benhassenilef20@gmail.com')
-                    ->from('benhassenilef20@gmail.com')
-                    ->to('benhassenilef20@gmail.com')
-                    ->subject('RH Notification - New Opportunity Created')
-                    ->html($this->renderView('emails/rh_new_opportunity.html.twig', [
-                        'rh_user' => $this->getUser(),
-                        'opportunities' => [$opportunity]
-                    ]));
-
-                error_log('Attempting to send email to admin@gmail.com');
-                $mailer->send($email);
-                error_log('Email sent successfully!');
-                $this->addFlash('success', 'Opportunity created and administrator has been notified!');
+                // Validate file type
+                if ($uploadedFile->getMimeType() !== 'application/pdf') {
+                    throw new \Exception('Only PDF files are allowed.');
+                }
+                
+                // Validate file size (10MB limit)
+                if ($uploadedFile->getSize() > 10 * 1024 * 1024) {
+                    throw new \Exception('File size must be less than 10MB.');
+                }
+                
+                // Generate unique filename
+                $originalFilename = pathinfo($uploadedFile->getClientOriginalName(), PATHINFO_FILENAME);
+                $safeFilename = transliterator_transliterate('Any-Latin; Latin-ASCII', $originalFilename);
+                $safeFilename = preg_replace('/[^a-zA-Z0-9_-]/', '', $safeFilename);
+                $newFilename = $safeFilename . '-' . uniqid() . '.pdf';
+                
+                // Move file to uploads directory
+                $uploadsDirectory = $this->getParameter('kernel.project_dir') . '/public/uploads/pdfs/';
+                if (!is_dir($uploadsDirectory)) {
+                    mkdir($uploadsDirectory, 0777, true);
+                }
+                
+                $uploadedFile->move($uploadsDirectory, $newFilename);
+                
+                // Create OpportunityFile entity
+                $opportunityFile = new OpportunityFile();
+                $opportunityFile->setFilename($newFilename);
+                $opportunityFile->setOriginalFilename($uploadedFile->getClientOriginalName());
+                $opportunityFile->setFileSize($uploadedFile->getSize());
+                $opportunityFile->setMimeType($uploadedFile->getMimeType());
+                $opportunityFile->setOpportunity($opportunity);
+                $opportunityFile->setUploadedBy($this->getUser());
+                
+                $entityManager->persist($opportunityFile);
+                $entityManager->flush();
+                
+                $this->addFlash('info', '📄 PDF file uploaded successfully!');
             } catch (\Exception $e) {
-                error_log('Email error: ' . $e->getMessage());
-                error_log('Email error details: ' . $e->getTraceAsString());
-                $this->addFlash('success', 'Opportunity created successfully!');
-                $this->addFlash('warning', 'Admin notification email could not be sent. Error: ' . $e->getMessage());
-                $this->addFlash('info', 'Please check email configuration in .env.local or contact system administrator.');
+                $this->addFlash('warning', '⚠️ PDF upload failed: ' . $e->getMessage());
             }
-        } else {
-            $this->addFlash('success', 'Opportunity added successfully!');
         }
         
-        return $this->redirectToRoute('rh_home');
+        $this->addFlash('success', '✅ Opportunity added successfully!');
+        
+        return $this->redirectToRoute('rh_dashboard');
     }
 
     #[Route('/rh/delete-opportunity/{id}', name: 'rh_delete_opportunity', methods: ['POST'])]
     public function deleteOpportunity(int $id, OpportunityRepository $opportunityRepository, EntityManagerInterface $entityManager): Response
     {
+        // Augmenter le temps d'exécution pour cette opération
+        set_time_limit(300); // 5 minutes
+
         $opportunity = $opportunityRepository->find($id);
-        if ($opportunity) {
+        if (!$opportunity) {
+            $this->addFlash('error', '❌ Opportunity not found!');
+            return $this->redirectToRoute('rh_dashboard');
+        }
+
+        try {
+            error_log("Starting deletion of opportunity ID: {$id} - {$opportunity->getName()}");
+
+            // Supprimer d'abord les fichiers physiques avant la suppression en cascade
+            foreach ($opportunity->getFiles() as $file) {
+                try {
+                    $filePath = $this->getParameter('kernel.project_dir') . '/public/uploads/pdfs/' . $file->getFilename();
+                    if (file_exists($filePath)) {
+                        unlink($filePath);
+                        error_log("Deleted physical file: " . $file->getFilename());
+                    }
+                } catch (\Exception $e) {
+                    error_log("Error deleting physical file {$file->getFilename()}: " . $e->getMessage());
+                    // Continue même si un fichier ne peut pas être supprimé
+                }
+            }
+
+            // Supprimer l'opportunité - les cascades s'occuperont des fichiers et notifications
             $entityManager->remove($opportunity);
             $entityManager->flush();
+
+            error_log("Opportunity and related data deleted successfully");
+
             $this->addFlash('success', '✅ Opportunity deleted successfully!');
-        return $this->redirectToRoute('rh_dashboard');
-        } else {
-            $this->addFlash('error', '❌ Opportunity not found!');
+            return $this->redirectToRoute('rh_dashboard');
+
+        } catch (\Exception $e) {
+            error_log("Error during deletion: " . $e->getMessage());
+            error_log("Stack trace: " . $e->getTraceAsString());
+
+            $this->addFlash('error', '❌ Error deleting opportunity: ' . $e->getMessage());
             return $this->redirectToRoute('rh_dashboard');
         }
     }
@@ -134,7 +217,7 @@ class RHDashboardController extends AbstractController
         $opportunity->setCompany($request->request->get('companyName'));
         $opportunity->setContact($request->request->get('contactPerson'));
         $opportunity->setValue((int)$request->request->get('opportunityValue'));
-        $opportunity->setCloseDate(new \DateTime($request->request->get('closeDate')));
+        $opportunity->setCloseDate(new \DateTime($request->request->get('closeDate'), new \DateTimeZone('Africa/Tunis')));
         $opportunity->setDescription($request->request->get('description') ?: '');
         
         // Check if admin should be informed
@@ -151,7 +234,7 @@ class RHDashboardController extends AbstractController
                     ->from($this->getParameter('app.email_sender'))
                     ->to($this->getParameter('app.admin_email'))
                     ->subject('RH Notification - Updated Opportunity')
-                    ->html($this->renderView('emails/rh_opportunity_update.html.twig', [
+                    ->html($this->renderView('emails/rh_opportunity_update_en.html.twig', [
                         'rh_user' => $this->getUser(),
                         'opportunities' => [$opportunity]
                     ]));
@@ -233,34 +316,12 @@ class RHDashboardController extends AbstractController
                 error_log('Name is empty or null');
                 $this->addFlash('error', 'Name cannot be empty!');
             }
-            return $this->redirectToRoute('rh_profile');
+            return $this->redirectToRoute('rh_dashboard');
         }
         return $this->render('rh_profile.html.twig');
     }
 
-    #[Route('/rh/test-email', name: 'rh_test_email', methods: ['GET'])]
-    public function testEmail(MailerInterface $mailer): Response
-    {
-        try {
-            $email = (new Email())
-                ->from($this->getParameter('app.email_sender'))
-                ->to($this->getParameter('app.admin_email'))
-                ->subject('Test Email from RH System - ' . date('Y-m-d H:i:s'))
-                ->html('<h1>Test Email</h1><p>This is a test email from the RH system sent at ' . date('Y-m-d H:i:s') . '</p><p>If you receive this email, the email system is working correctly!</p>');
 
-            error_log('Sending test email to: ' . $this->getParameter('app.admin_email'));
-            $mailer->send($email);
-            error_log('Test email sent successfully!');
-            
-            $this->addFlash('success', '✅ Test email sent successfully! Check your inbox at benhassenilef20@gmail.com');
-            return $this->redirectToRoute('rh_dashboard');
-        } catch (\Exception $e) {
-            error_log('Test email error: ' . $e->getMessage());
-            error_log('Test email error details: ' . $e->getTraceAsString());
-            $this->addFlash('error', '❌ Test email failed: ' . $e->getMessage());
-            return $this->redirectToRoute('rh_dashboard');
-        }
-    }
 
     #[Route('/rh/inform-admin', name: 'inform_admin', methods: ['POST'])]
     public function informAdmin(OpportunityRepository $opportunityRepository, EntityManagerInterface $entityManager, MailerInterface $mailer): Response
@@ -280,13 +341,13 @@ class RHDashboardController extends AbstractController
             $entityManager->flush();
         }
 
-        // Envoyer un email à l'administrateur
+        // Send an email to the administrator in English
         try {
             $email = (new Email())
                 ->from($this->getParameter('app.email_sender'))
                 ->to($this->getParameter('app.admin_email'))
                 ->subject('RH Notification - New Opportunities Available')
-                ->html($this->renderView('emails/rh_inform_notification.html.twig', [
+                ->html($this->renderView('emails/rh_inform_notification_en.html.twig', [
                     'rh_user' => $user,
                     'opportunities_count' => $notifiedCount,
                     'opportunities' => $opportunities
@@ -317,9 +378,9 @@ class RHDashboardController extends AbstractController
         }
 
         if ($opportunity->getNotifiedToAdmin()) {
-            $this->addFlash('info', 'This opportunity has already been notified to the administrator.');
-            return $this->redirectToRoute('rh_dashboard');
-        }
+             $this->addFlash('info', 'This opportunity has already been notified to the administrator.');
+             return $this->redirectToRoute('rh_dashboard');
+         }
 
         $user = $this->getUser();
         
@@ -327,13 +388,13 @@ class RHDashboardController extends AbstractController
         $opportunity->setNotifiedToAdmin(true);
         $entityManager->flush();
 
-        // Send email to administrator
+        // Send email to administrator in English
         try {
             $email = (new Email())
                 ->from($this->getParameter('app.email_sender'))
                 ->to($this->getParameter('app.admin_email'))
                 ->subject('RH Notification - New Opportunity: ' . $opportunity->getName())
-                ->html($this->renderView('emails/rh_inform_single_opportunity.html.twig', [
+                ->html($this->renderView('emails/rh_inform_single_opportunity_en.html.twig', [
                     'rh_user' => $user,
                     'opportunity' => $opportunity
                 ]));
@@ -341,11 +402,11 @@ class RHDashboardController extends AbstractController
             error_log('Attempting to send email to admin about opportunity: ' . $opportunity->getName());
             $mailer->send($email);
             error_log('Email sent successfully!');
-            $this->addFlash('success', '✅ Administrator has been notified about this opportunity.');
+            $this->addFlash('success', 'Administrator has been notified about this opportunity.');
         } catch (\Exception $e) {
             error_log('Email error: ' . $e->getMessage());
             error_log('Email error details: ' . $e->getTraceAsString());
-            $this->addFlash('warning', '⚠️ Opportunity marked as notified, but email could not be sent. Error: ' . $e->getMessage());
+            $this->addFlash('warning', 'Opportunity marked as notified, but email could not be sent. Error: ' . $e->getMessage());
             $this->addFlash('info', 'Please check email configuration in .env.local or contact system administrator.');
         }
 
@@ -379,13 +440,12 @@ class RHDashboardController extends AbstractController
             $entityManager->flush();
         }
 
-        // Send email to administrator
         try {
             $email = (new Email())
                 ->from($this->getParameter('app.email_sender'))
                 ->to($this->getParameter('app.admin_email'))
                 ->subject('RH Notification - Multiple New Opportunities')
-                ->html($this->renderView('emails/rh_inform_multiple_opportunities.html.twig', [
+                ->html($this->renderView('emails/rh_inform_multiple_opportunities_en.html.twig', [
                     'rh_user' => $user,
                     'opportunities' => $opportunities,
                     'notified_count' => $notifiedCount,
@@ -396,10 +456,10 @@ class RHDashboardController extends AbstractController
             $mailer->send($email);
             error_log('Email sent successfully!');
             
-            $message = "✅ Administrator has been notified about {$notifiedCount} opportunity(ies)";
-            if ($alreadyNotifiedCount > 0) {
-                $message .= " ({$alreadyNotifiedCount} were already notified)";
-            }
+            $message = "Administrator has been notified about {$notifiedCount} opportunity(ies)";
+                if ($alreadyNotifiedCount > 0) {
+                    $message .= " ({$alreadyNotifiedCount} were already notified)";
+                }
             
             return new JsonResponse(['success' => true, 'message' => $message]);
         } catch (\Exception $e) {
@@ -409,5 +469,366 @@ class RHDashboardController extends AbstractController
             $message = "⚠️ Opportunities marked as notified, but email could not be sent. Error: " . $e->getMessage();
             return new JsonResponse(['success' => false, 'error' => $message]);
         }
+    }
+
+    #[Route('/rh/upload-pdf/{id}', name: 'rh_upload_pdf', methods: ['POST'])]
+    public function uploadPdf(Request $request, Opportunity $opportunity, EntityManagerInterface $entityManager, MailerInterface $mailer): JsonResponse
+    {
+        $this->denyAccessUnlessGranted('ROLE_RH');
+
+        $file = $request->files->get('pdfFile');
+
+        if (!$file) {
+            return new JsonResponse(['success' => false, 'error' => 'No file uploaded']);
+        }
+        
+        error_log('File received: ' . $file->getClientOriginalName() . ' (' . $file->getSize() . ' bytes)');
+        
+        if ($file->getMimeType() !== 'application/pdf') {
+            error_log('Invalid file type: ' . $file->getMimeType());
+            return new JsonResponse(['success' => false, 'error' => 'Only PDF files are allowed']);
+        }
+        
+
+        
+        try {
+            // Create uploads directory if it doesn't exist
+            $uploadsDir = $this->getParameter('kernel.project_dir') . '/public/uploads/pdfs/';
+            if (!is_dir($uploadsDir)) {
+                mkdir($uploadsDir, 0777, true);
+            }
+
+            // Store file info before moving
+            $originalFilename = $file->getClientOriginalName();
+            $mimeType = $file->getMimeType();
+            $fileSize = $file->getSize();
+
+            // Generate unique filename
+            $filename = uniqid() . '_' . $originalFilename;
+            $fullPath = $uploadsDir . $filename;
+
+            // Move file to uploads directory
+            $file->move($uploadsDir, $filename);
+
+            error_log('File moved to: ' . $fullPath);
+
+            // Save file info to database
+            $opportunityFile = null;
+            try {
+                $opportunityFile = new OpportunityFile();
+                $opportunityFile->setFilename($filename);
+                $opportunityFile->setOriginalFilename($originalFilename);
+                $opportunityFile->setMimeType($mimeType);
+                $opportunityFile->setFileSize($fileSize);
+                $opportunityFile->setOpportunity($opportunity);
+                $opportunityFile->setUploadedBy($this->getUser());
+
+                $entityManager->persist($opportunityFile);
+                $entityManager->flush();
+
+                error_log('PDF file saved to database with ID: ' . $opportunityFile->getId());
+            } catch (\Exception $e) {
+                error_log('Failed to save file to database: ' . $e->getMessage());
+                // Create a temporary file object for email (without saving to DB)
+                $opportunityFile = new OpportunityFile();
+                $opportunityFile->setFilename($filename);
+                $opportunityFile->setOriginalFilename($originalFilename);
+                $opportunityFile->setMimeType($mimeType);
+                $opportunityFile->setFileSize($fileSize);
+                // Set a temporary ID for email template
+                $reflection = new \ReflectionClass($opportunityFile);
+                $property = $reflection->getProperty('id');
+                $property->setAccessible(true);
+                $property->setValue($opportunityFile, 999);
+            }
+
+
+
+            // Send email notification to admin when PDF is uploaded
+            try {
+                // Find admin users
+                $adminUsers = $entityManager->getRepository(User::class)->findByRole('ROLE_ADMIN');
+                $adminEmails = [];
+                foreach ($adminUsers as $admin) {
+                    if ($admin->getEmail()) {
+                        $adminEmails[] = $admin->getEmail();
+                    }
+                }
+
+                if (!empty($adminEmails)) {
+                    $email = (new Email())
+                        ->from($this->getParameter('app.email_sender'))
+                        ->replyTo($this->getUser()->getEmail())
+                        ->to(...$adminEmails)
+                        ->subject('📄 New PDF Uploaded - Opportunity: ' . $opportunity->getName())
+                        ->html($this->renderView('emails/pdf_upload_notification.html.twig', [
+                            'opportunity' => $opportunity,
+                            'file' => $opportunityFile,
+                            'uploadedBy' => $this->getUser(),
+                            'uploadDate' => new \DateTime(),
+                            'app_url' => $request->getSchemeAndHttpHost()
+                        ]));
+
+                    $mailer->send($email);
+                }
+            } catch (\Exception $e) {
+                // Log error but don't fail the upload
+                error_log('Failed to send PDF upload notification email: ' . $e->getMessage());
+            }
+
+            return new JsonResponse(['success' => true, 'message' => 'File uploaded successfully! Administrator has been notified and can download the file from the email.']);
+
+        } catch (\Exception $e) {
+            error_log('Upload error: ' . $e->getMessage());
+            return new JsonResponse(['success' => false, 'error' => 'Upload failed: ' . $e->getMessage()]);
+        }
+    }
+
+    #[Route('/rh/send-document', name: 'rh_send_document', methods: ['GET', 'POST'])]
+    #[IsGranted('ROLE_RH')]
+    public function sendDocument(Request $request, EntityManagerInterface $entityManager, MailerInterface $mailer): Response
+    {
+        if ($request->isMethod('POST')) {
+            try {
+                $subject = $request->request->get('subject');
+                $message = $request->request->get('message');
+                $opportunityId = $request->request->get('opportunityId');
+
+                if (empty($message)) {
+                    $this->addFlash('error', 'Message is required');
+                    return $this->redirectToRoute('rh_send_document');
+                }
+
+                // Get opportunity details if specified
+                $opportunity = null;
+                if ($opportunityId) {
+                    $opportunity = $entityManager->getRepository(Opportunity::class)->find($opportunityId);
+                }
+
+                // Handle file attachment
+                $attachmentPath = null;
+                $attachmentName = null;
+                $uploadedFile = $request->files->get('attachment');
+
+                if ($uploadedFile) {
+                    // Validate file
+                    $allowedMimeTypes = [
+                        'application/pdf',
+                        'application/msword',
+                        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                        'image/jpeg',
+                        'image/png',
+                        'text/plain',
+                        'application/vnd.ms-excel',
+                        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                    ];
+
+                    if (!in_array($uploadedFile->getMimeType(), $allowedMimeTypes)) {
+                        $this->addFlash('error', 'File type not allowed. Supported: PDF, DOC, DOCX, JPG, PNG, TXT, XLS, XLSX');
+                        return $this->redirectToRoute('rh_send_document');
+                    }
+
+                    if ($uploadedFile->getSize() > 10 * 1024 * 1024) { // 10MB limit
+                        $this->addFlash('error', 'File size too large (max 10MB)');
+                        return $this->redirectToRoute('rh_send_document');
+                    }
+
+                    // Save file temporarily
+                    $uploadsDirectory = $this->getParameter('kernel.project_dir') . '/public/uploads/documents/';
+                    if (!is_dir($uploadsDirectory)) {
+                        mkdir($uploadsDirectory, 0777, true);
+                    }
+
+                    $filename = uniqid() . '_' . $uploadedFile->getClientOriginalName();
+                    $uploadedFile->move($uploadsDirectory, $filename);
+
+                    $attachmentPath = $uploadsDirectory . $filename;
+                    $attachmentName = $uploadedFile->getClientOriginalName();
+                }
+
+                // Get all admin users
+                $adminUsers = $entityManager->getRepository(User::class)->findByRole('ROLE_ADMIN');
+
+                if (empty($adminUsers)) {
+                    $this->addFlash('error', 'No administrators found');
+                    return $this->redirectToRoute('rh_send_document');
+                }
+
+                // Send email to all admins
+                foreach ($adminUsers as $admin) {
+                    $email = (new Email())
+                        ->from($this->getParameter('app.email_sender'))
+                        ->replyTo($this->getUser()->getEmail())
+                        ->to($admin->getEmail())
+                        ->subject($subject ?: 'Document from HR Team')
+                        ->html($this->renderView('emails/document_from_rh.html.twig', [
+                            'rhUser' => $this->getUser(),
+                            'admin' => $admin,
+                            'opportunity' => $opportunity,
+                            'message' => $message,
+                            'subject' => $subject,
+                            'hasAttachment' => $attachmentPath !== null,
+                            'attachmentName' => $attachmentName
+                        ]));
+
+                    // Add attachment if exists
+                    if ($attachmentPath && file_exists($attachmentPath)) {
+                        $email->attachFromPath($attachmentPath, $attachmentName);
+                    }
+
+                    $mailer->send($email);
+                }
+
+                // Clean up temporary file after sending
+                if ($attachmentPath && file_exists($attachmentPath)) {
+                    unlink($attachmentPath);
+                }
+
+                $this->addFlash('success', 'Document sent successfully to administrator(s)!');
+                return $this->redirectToRoute('rh_send_document');
+
+            } catch (\Exception $e) {
+                error_log('Send document error: ' . $e->getMessage());
+                $this->addFlash('error', 'Failed to send document: ' . $e->getMessage());
+                return $this->redirectToRoute('rh_send_document');
+            }
+        }
+
+        // GET request - show form
+        $opportunities = $entityManager->getRepository(Opportunity::class)->findBy(
+            ['status' => 'approved'],
+            ['createdAt' => 'DESC']
+        );
+
+        return $this->render('rh/send_document.html.twig', [
+            'opportunities' => $opportunities
+        ]);
+    }
+
+
+    
+    #[Route('/rh/get-pdf-files/{id}', name: 'rh_get_pdf_files', methods: ['GET'])]
+    public function getPdfFiles(Request $request, Opportunity $opportunity, OpportunityFileRepository $fileRepository): JsonResponse
+    {
+        $this->denyAccessUnlessGranted('ROLE_RH');
+        
+        // Get files from database
+        $files = $fileRepository->findByOpportunity($opportunity);
+        
+        $fileData = [];
+        foreach ($files as $file) {
+            $fileData[] = [
+                'id' => $file->getId(),
+                'filename' => $file->getOriginalFilename(),
+                'size' => $file->getFileSize(),
+                'uploadedAt' => $file->getUploadedAt()->format('Y-m-d H:i:s'),
+                'uploadedBy' => $file->getUploadedBy() ? $file->getUploadedBy()->getUsername() : 'Unknown'
+            ];
+        }
+        
+        return new JsonResponse(['success' => true, 'files' => $fileData]);
+    }
+    
+    #[Route('/rh/download-pdf/{fileId}', name: 'rh_download_pdf', methods: ['GET'])]
+    public function downloadPdf(Request $request, int $fileId, OpportunityFileRepository $fileRepository): Response
+    {
+        $this->denyAccessUnlessGranted('ROLE_RH');
+        
+        $file = $fileRepository->find($fileId);
+        
+        if (!$file) {
+            throw $this->createNotFoundException('File not found');
+        }
+        
+        // Check if user has access to this file (either RH or Admin)
+        $user = $this->getUser();
+        if (!$this->isGranted('ROLE_ADMIN') && $file->getUploadedBy() !== $user) {
+            throw $this->createAccessDeniedException('You do not have access to this file');
+        }
+        
+        $filePath = $this->getParameter('kernel.project_dir') . '/public/uploads/pdfs/' . $file->getFilename();
+        
+        if (!file_exists($filePath)) {
+            throw $this->createNotFoundException('File not found on disk');
+        }
+        
+        return $this->file($filePath, $file->getOriginalFilename());
+    }
+    
+    #[Route('/rh/delete-pdf/{fileId}', name: 'rh_delete_pdf', methods: ['POST'])]
+    public function deletePdf(Request $request, int $fileId, OpportunityFileRepository $fileRepository, EntityManagerInterface $entityManager): JsonResponse
+    {
+        $this->denyAccessUnlessGranted('ROLE_RH');
+
+        $file = $fileRepository->find($fileId);
+
+        if (!$file) {
+            return new JsonResponse(['success' => false, 'error' => 'File not found']);
+        }
+
+        try {
+            // Commencer une transaction
+            $entityManager->beginTransaction();
+
+            // Delete file from disk first
+            $filePath = $this->getParameter('kernel.project_dir') . '/public/uploads/pdfs/' . $file->getFilename();
+            if (file_exists($filePath)) {
+                unlink($filePath);
+                error_log("Deleted physical file: " . $file->getFilename());
+            }
+
+            // Remove from database
+            $entityManager->remove($file);
+            $entityManager->flush();
+
+            // Valider la transaction
+            $entityManager->commit();
+            error_log("PDF file deleted successfully: " . $file->getFilename());
+
+            return new JsonResponse(['success' => true, 'message' => 'File deleted successfully']);
+
+        } catch (\Exception $e) {
+            // Annuler la transaction en cas d'erreur
+            $entityManager->rollback();
+            error_log("Error deleting PDF file: " . $e->getMessage());
+
+            return new JsonResponse(['success' => false, 'error' => 'Failed to delete file: ' . $e->getMessage()]);
+        }
+    }
+    
+
+    
+    #[Route('/rh/test-email', name: 'rh_test_email')]
+    public function testEmail(\Symfony\Component\Mailer\MailerInterface $mailer): Response
+    {
+        $user = $this->getUser();
+        if (!$user) {
+            return $this->redirectToRoute('app_login');
+        }
+        
+        try {
+            // Create test email
+            $email = (new \Symfony\Component\Mime\Email())
+                ->from('benhassenilef20@gmail.com')
+                ->to($user->getEmail())
+                ->subject('Test Email - RH Notification')
+                ->html(
+                    '<h1>Test Email</h1>
+                    <p>Hello ' . $user->getName() . ',</p>
+                    <p>This is a test email to verify that the email functionality is working correctly.</p>
+                    <p>Sent from your RH account.</p>'
+                );
+
+            // Send email
+            $mailer->send($email);
+            
+            // Add flash message
+            $this->addFlash('success', 'Test email successfully sent to ' . $user->getEmail());
+            
+        } catch (\Exception $e) {
+            $this->addFlash('error', 'Error sending email: ' . $e->getMessage());
+        }
+        
+        return $this->redirectToRoute('rh_dashboard');
     }
 }

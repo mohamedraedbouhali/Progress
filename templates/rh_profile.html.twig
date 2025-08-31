@@ -426,6 +426,17 @@
                 ✅ {% for message in app.flashes('success') %}{{ message }}{% else %}Profile updated successfully!{% endfor %}
             </div>
             
+            {% if app.flashes('error') is not empty %}
+            <div class="error-message" id="errorMessage" style="display: block; background-color: #ffebee; color: #d32f2f; border: 1px solid #ffcdd2; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                ❌ {% for message in app.flashes('error') %}{{ message }}{% endfor %}
+            </div>
+            <script>
+                setTimeout(function() {
+                    document.getElementById('errorMessage').style.display = 'none';
+                }, 5000);
+            </script>
+            {% endif %}
+            
             <form method="post" enctype="multipart/form-data" id="profileForm">
                 <div class="form-grid">
                     <div class="form-group">
@@ -443,6 +454,8 @@
                     💾 Save Changes
                 </button>
             </form>
+            
+
             
             <script>
                 // Debug: Afficher les données du formulaire avant soumission

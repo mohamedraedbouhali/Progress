@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New PDF Document Uploaded</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f8f9fa;
+        }
+        .email-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        .content {
+            padding: 30px;
+        }
+        .greeting {
+            font-size: 18px;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        .info-box {
+            background: #f8f9fa;
+            border-left: 4px solid #28a745;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .info-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        .info-label {
+            font-weight: 600;
+            color: #495057;
+            min-width: 120px;
+        }
+        .info-value {
+            color: #6c757d;
+            flex: 1;
+            text-align: right;
+        }
+        .btn-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .btn-download {
+            display: inline-block;
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+        }
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 123, 255, 0.4);
+            color: white;
+            text-decoration: none;
+        }
+        .btn-secondary {
+            display: inline-block;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            padding: 10px 25px;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 14px;
+            margin-left: 10px;
+        }
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #6c757d;
+            font-size: 14px;
+        }
+        .note {
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+            margin: 15px 0;
+        }
+        .note p {
+            margin: 0;
+            color: #2e7d32;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <div class="header">
+            <h1>📄 New PDF Document Uploaded</h1>
+        </div>
+        
+        <div class="content">
+            <div class="greeting">
+                Hello Administrator,
+            </div>
+            
+            <p>A new PDF document has been uploaded by the HR team for your review.</p>
+            
+            <div class="info-box">
+                <div class="info-row">
+                    <span class="info-label">📄 File Name:</span>
+                    <span class="info-value">{{ file.originalFilename }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">📊 File Size:</span>
+                    <span class="info-value">{{ (file.fileSize / 1024) | round(1) }} KB</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">👤 Uploaded By:</span>
+                    <span class="info-value">{{ uploadedBy.name ?? uploadedBy.email }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">📅 Upload Date:</span>
+                    <span class="info-value">{{ uploadDate | date('d/m/Y H:i') }}</span>
+                </div>
+            </div>
+            
+            <h3 style="color: #2c3e50; margin-top: 30px;">🎯 Related Opportunity:</h3>
+            <div class="info-box">
+                <div class="info-row">
+                    <span class="info-label">🏢 Opportunity:</span>
+                    <span class="info-value">{{ opportunity.name }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">🏭 Company:</span>
+                    <span class="info-value">{{ opportunity.company }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">💰 Value:</span>
+                    <span class="info-value">{{ opportunity.value | number_format(0, ',', ' ') }} €</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">📅 Close Date:</span>
+                    <span class="info-value">{{ opportunity.closeDate | date('d/m/Y') }}</span>
+                </div>
+            </div>
+            
+            <div class="btn-container">
+                <a href="{{ app_url }}/admin/download-pdf/{{ file.id }}" class="btn-download">
+                    📥 Download PDF Document
+                </a>
+                <a href="{{ app_url }}/admin/opportunities" class="btn-secondary">
+                    📋 View All Opportunities
+                </a>
+            </div>
+            
+            <div class="note">
+                <p>
+                    📧 <strong>Note:</strong> This is an automated notification from the HR Management System.
+                    The HR team has uploaded a new document for your review and approval.
+                </p>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>
+                This email was sent automatically by the HR Management System.<br>
+                If you have any questions, please contact the HR team.
+            </p>
+            <p style="margin-top: 10px; font-size: 12px; color: #adb5bd;">
+                © {{ 'now' | date('Y') }} HR Management System. All rights reserved.
+            </p>
+        </div>
+    </div>
+</body>
+</html>

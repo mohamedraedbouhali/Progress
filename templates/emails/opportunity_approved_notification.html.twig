@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Opportunity Approved Notification</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; padding: 20px; border-radius: 10px; text-align: center; }
+        .content { background: #f9f9f9; padding: 20px; border-radius: 10px; margin: 20px 0; }
+        .opportunity-info { background: #e8f5e8; padding: 15px; border-radius: 8px; margin: 15px 0; border: 2px solid #28a745; }
+        .approval-info { background: #e8f4fd; padding: 15px; border-radius: 8px; margin: 15px 0; }
+        .footer { text-align: center; color: #666; font-size: 12px; margin-top: 20px; }
+        .highlight { color: #28a745; font-weight: bold; }
+        .action-button { display: inline-block; background-color: #28a745; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; margin-top: 15px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✅ Opportunity Approved!</h1>
+        </div>
+        
+        <div class="content">
+            <h2>Hello {{ rhUser.name ?? 'User' }},</h2>
+
+            <p>Great news! An opportunity has been <strong style="color: #28a745;">approved</strong> by the administrator and is now ready for your action.</p>
+
+            <div style="background: #e8f5e8; padding: 15px; border-radius: 8px; border-left: 4px solid #28a745; margin: 15px 0;">
+                <p style="margin: 0; color: #2e7d32; font-size: 14px;">
+                    📧 <strong>Note:</strong> This is an automated notification from the HR Management System.
+                    This email is sent to notify you that an opportunity has been approved by the administrator.
+                </p>
+            </div>
+            
+            <div class="opportunity-info">
+                <h3>📋 Approved Opportunity Details:</h3>
+                <p><strong>Name:</strong> <span class="highlight">{{ opportunity.name }}</span></p>
+                <p><strong>Company:</strong> {{ opportunity.company }}</p>
+                <p><strong>Value:</strong> {{ opportunity.value }} DT</p>
+                <p><strong>Status:</strong> <span style="color: #28a745; font-weight: 600;">✅ Approved</span></p>
+                <p><strong>Deadline:</strong> {{ opportunity.closeDate|date("Y-m-d") }}</p>
+                {% if opportunity.description %}
+                <p><strong>Description:</strong> {{ opportunity.description }}</p>
+                {% endif %}
+            </div>
+            
+            <div class="approval-info">
+                <h3>📝 Approval Information:</h3>
+                <p><strong>Approved By:</strong> {{ admin.name ?? 'Administrator' }}</p>
+                <p><strong>Approval Date:</strong> {{ approvalDate|date("Y-m-d H:i:s") }}</p>
+            </div>
+            
+            <div style="background: #d1ecf1; padding: 15px; border-radius: 8px; border-left: 4px solid #17a2b8; margin: 15px 0;">
+                <p><strong>📋 Next Steps:</strong></p>
+                <p>You can now upload documents and files for this approved opportunity. Please proceed with the necessary documentation and file submissions.</p>
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <a href="{{ absolute_url(path('rh_dashboard')) }}" class="action-button" target="_blank">
+                    🏠 Go to RH Dashboard
+                </a>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>This is an automated email from the Opportunity Management System.</p>
+            <p>© {{ "now"|date("Y") }} Business Management System</p>
+        </div>
+    </div>
+</body>
+</html>

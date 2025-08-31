@@ -1,0 +1,39 @@
+# Increase PHP execution time limit
+<IfModule mod_php.c>
+    php_value max_execution_time 300
+    php_value max_input_time 300
+</IfModule>
+
+# For FastCGI/PHP-FPM
+<IfModule mod_fastcgi.c>
+    FcgidIOTimeout 300
+    FcgidBusyTimeout 300
+</IfModule>
+
+# For PHP running as CGI
+<IfModule fcgid_module>
+    FcgidIOTimeout 300
+    FcgidBusyTimeout 300
+</IfModule>
+
+# For Symfony
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^(.*)$ index.php [QSA,L]
+</IfModule>
+# Augmenter les limites de téléversement
+<IfModule mod_php.c>
+    php_value upload_max_filesize 10M
+    php_value post_max_size 10M
+    php_value max_execution_time 60
+    php_value max_input_time 60
+</IfModule>
+
+# Augmenter les limites de téléversement
+<IfModule mod_php.c>
+    php_value upload_max_filesize 10M
+    php_value post_max_size 10M
+    php_value max_execution_time 60
+    php_value max_input_time 60
+</IfModule>
