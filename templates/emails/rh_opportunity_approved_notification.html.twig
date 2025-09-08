@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Opportunity Approved - RH Notification</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            line-height: 1.6; 
+            color: #333; 
+            margin: 0; 
+            padding: 0; 
+            background-color: #f4f4f4; 
+        }
+        .container { 
+            max-width: 600px; 
+            margin: 0 auto; 
+            background-color: white; 
+            box-shadow: 0 0 10px rgba(0,0,0,0.1); 
+        }
+        .header { 
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%); 
+            color: white; 
+            padding: 30px; 
+            text-align: center; 
+            border-radius: 0; 
+        }
+        .header h1 { 
+            margin: 0; 
+            font-size: 2rem; 
+            font-weight: 700; 
+        }
+        .content { 
+            padding: 30px; 
+            background: white; 
+        }
+        .opportunity-details { 
+            background: #f8f9fa; 
+            padding: 20px; 
+            border-radius: 10px; 
+            margin: 20px 0; 
+            border-left: 4px solid #28a745; 
+        }
+        .detail-row { 
+            display: flex; 
+            justify-content: space-between; 
+            margin-bottom: 10px; 
+            padding: 8px 0; 
+            border-bottom: 1px solid #e9ecef; 
+        }
+        .detail-row:last-child { 
+            border-bottom: none; 
+        }
+        .detail-label { 
+            font-weight: 600; 
+            color: #495057; 
+            min-width: 120px; 
+        }
+        .detail-value { 
+            color: #212529; 
+            text-align: right; 
+            flex: 1; 
+        }
+        .status-approved { 
+            background: #28a745; 
+            color: white; 
+            padding: 4px 12px; 
+            border-radius: 20px; 
+            font-size: 0.9rem; 
+            font-weight: 600; 
+        }
+        .next-steps { 
+            background: #e8f5e8; 
+            padding: 20px; 
+            border-radius: 10px; 
+            margin: 20px 0; 
+            border: 2px solid #28a745; 
+        }
+        .next-steps h3 { 
+            color: #28a745; 
+            margin-top: 0; 
+            margin-bottom: 15px; 
+        }
+        .next-steps ul { 
+            margin: 0; 
+            padding-left: 20px; 
+        }
+        .next-steps li { 
+            margin-bottom: 8px; 
+            color: #333; 
+        }
+        .button { 
+            display: inline-block; 
+            background-color: #28a745; 
+            color: white; 
+            text-decoration: none; 
+            padding: 12px 24px; 
+            border-radius: 6px; 
+            font-weight: 500; 
+            text-align: center; 
+            margin: 20px 0; 
+            transition: background-color 0.3s; 
+        }
+        .button:hover { 
+            background-color: #20c997; 
+            color: white; 
+            text-decoration: none; 
+        }
+        .footer { 
+            background-color: #f8f9fa; 
+            padding: 20px; 
+            text-align: center; 
+            color: #666; 
+            font-size: 14px; 
+            border-top: 1px solid #e8e8e8; 
+        }
+        .emoji { 
+            font-size: 20px; 
+            margin-right: 8px; 
+        }
+        .highlight { 
+            color: #28a745; 
+            font-weight: bold; 
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><span class="emoji">✅</span>Opportunity Approved</h1>
+        </div>
+        
+        <div class="content">
+            <p>Hello RH Team,</p>
+            
+            <p>Great news! An opportunity has been <strong>approved</strong> by the administrator and requires your attention.</p>
+            
+            <div class="opportunity-details">
+                <div class="detail-row">
+                    <span class="detail-label">Opportunity Name:</span>
+                    <span class="detail-value"><strong>{{ opportunity.name }}</strong></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Company:</span>
+                    <span class="detail-value">{{ opportunity.company }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Contact Person:</span>
+                    <span class="detail-value">{{ opportunity.contact }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Value:</span>
+                    <span class="detail-value">{{ opportunity.value }} DT</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Deadline:</span>
+                    <span class="detail-value">{{ opportunity.closeDate|date("F j, Y") }}</span>
+                </div>
+                {% if opportunity.description %}
+                <div class="detail-row">
+                    <span class="detail-label">Description:</span>
+                    <span class="detail-value">{{ opportunity.description|slice(0, 100) }}{% if opportunity.description|length > 100 %}...{% endif %}</span>
+                </div>
+                {% endif %}
+                <div class="detail-row">
+                    <span class="detail-label">Status:</span>
+                    <span class="detail-value">
+                        <span class="status-approved">✅ Approved</span>
+                    </span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Approved Date:</span>
+                    <span class="detail-value">{{ "now"|date("F j, Y") }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Created By:</span>
+                    <span class="detail-value">{{ opportunity.createdBy.firstName ~ ' ' ~ opportunity.createdBy.lastName }}</span>
+                </div>
+            </div>
+            
+            <div class="next-steps">
+                <h3>🚀 Next Steps for RH Team</h3>
+                <ul>
+                    <li>Review the approved opportunity details</li>
+                    <li>Contact the opportunity creator if additional information is needed</li>
+                    <li>Begin coordination and planning for this opportunity</li>
+                    <li>Update your opportunity tracking system</li>
+                    <li>Schedule follow-up meetings if necessary</li>
+                </ul>
+            </div>
+            
+            <div style="text-align: center;">
+                <a href="{{ app_url }}/rh/dashboard" class="button">
+                    📊 Go to RH Dashboard
+                </a>
+            </div>
+            
+            <p>This opportunity is now ready for your team to take action. Please ensure all necessary steps are completed within the specified timeline.</p>
+            
+            <p>If you have any questions or need clarification, please contact the administrator.</p>
+            
+            <p>Best regards,<br>
+            <strong>The Administration Team</strong></p>
+        </div>
+        
+        <div class="footer">
+            <p>This is an automated notification from the Opportunity Management System.</p>
+            <p>© {{ "now"|date("Y") }} Your Company. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

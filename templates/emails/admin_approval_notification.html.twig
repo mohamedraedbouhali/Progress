@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notification d'approbation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background-color: #28a745;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px;
+        }
+        .content {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .opportunity-info {
+            background-color: white;
+            padding: 15px;
+            border-left: 4px solid #28a745;
+            margin: 15px 0;
+        }
+        .footer {
+            text-align: center;
+            color: #666;
+            font-size: 12px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>✅ Opportunité Approuvée</h1>
+    </div>
+
+    <div class="content">
+        <h2>Bonjour Administrateur,</h2>
+        
+        <p>Vous avez approuvé une opportunité avec succès.</p>
+
+        <div class="opportunity-info">
+            <h3>📋 Détails de l'opportunité :</h3>
+            <p><strong>Nom :</strong> {{ opportunity.name }}</p>
+            <p><strong>Entreprise :</strong> {{ opportunity.company }}</p>
+            <p><strong>Valeur :</strong> {{ opportunity.value }} DT</p>
+            <p><strong>Date de fermeture prévue :</strong> {{ opportunity.closeDate ? opportunity.closeDate|date('d/m/Y') : 'Non spécifiée' }}</p>
+            <p><strong>Date d'approbation :</strong> {{ "now"|date("d/m/Y H:i") }}</p>
+        </div>
+
+        <p><strong>Action effectuée :</strong> Cette opportunité a été marquée comme approuvée dans le système.</p>
+    </div>
+
+    <div class="footer">
+        <p>Ce message a été envoyé automatiquement par le système de gestion des opportunités.</p>
+        <p>© {{ "now"|date("Y") }} - Tous droits réservés</p>
+    </div>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+

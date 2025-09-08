@@ -1,0 +1,30 @@
+# Routes pour l'espace technicien
+technician_dashboard:
+    path: /technician
+    controller: App\Controller\Technician\TechnicianDashboardController::index
+    methods: [GET]
+
+technician_change_password:
+    path: /technician/change-password
+    controller: App\Controller\Technician\ChangePasswordController::changePassword
+    methods: [GET, POST]
+
+technician_files_index:
+    path: /technician/files
+    controller: App\Controller\Technician\FileController::index
+    methods: [GET]
+
+technician_file_upload:
+    path: /technician/files/upload/{opportunityId}
+    controller: App\Controller\Technician\FileController::upload
+    methods: [GET, POST]
+
+technician_file_download:
+    path: /technician/files/download/{id}
+    controller: App\Controller\Technician\FileController::download
+    methods: [GET]
+
+technician_file_delete:
+    path: /technician/files/delete/{id}
+    controller: App\Controller\Technician\FileController::delete
+    methods: [POST]

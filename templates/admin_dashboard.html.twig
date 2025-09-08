@@ -29,6 +29,170 @@
             -webkit-text-fill-color: transparent;
             background-clip: text;
         }
+        .notifications-section {
+            width: 100%;
+            margin-bottom: 30px;
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .notifications-header {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            padding: 15px 20px;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        .notification-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.3s ease;
+            position: relative;
+            cursor: pointer;
+        }
+        .notification-item:hover {
+            background-color: #f8f9fa;
+        }
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+        .notification-message {
+            margin: 0;
+            color: #333;
+            line-height: 1.5;
+            font-weight: 500;
+        }
+        .notification-time {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        .notification-type-decline {
+            border-left: 4px solid #dc3545;
+            background-color: #fff5f5;
+        }
+        .notification-type-decline .notification-message {
+            color: #721c24;
+            font-weight: 600;
+        }
+        .mark-read-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .notification-item:hover .mark-read-btn {
+            opacity: 1;
+        }
+        .decline-highlight {
+            background: linear-gradient(135deg, #ffebee 0%, #fce4ec 100%);
+            border: 2px solid #f8bbd9;
+        }
+        .no-notifications {
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            font-style: italic;
+        }
+        .opportunities-section {
+            width: 100%;
+            margin-bottom: 30px;
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .opportunities-header {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 15px 20px;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        .opportunities-table-container {
+            overflow-x: auto;
+        }
+        .opportunities-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .opportunities-table th {
+            background: #f8f9fa;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #495057;
+            border-bottom: 2px solid #dee2e6;
+        }
+        .opportunities-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #dee2e6;
+            color: #495057;
+        }
+        .opportunities-table tr:hover {
+            background-color: #f8f9fa;
+        }
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .status-open {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-in_progress {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status-closed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        .btn-view, .btn-edit {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-view {
+            background: #007bff;
+            color: white;
+        }
+        .btn-view:hover {
+            background: #0056b3;
+        }
+        .btn-edit {
+            background: #ffc107;
+            color: #212529;
+        }
+        .btn-edit:hover {
+            background: #e0a800;
+        }
+        .no-opportunities {
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            font-style: italic;
+        }
         .opportunity-table {
             width: 100%;
             margin-bottom: 40px;
@@ -154,6 +318,64 @@
             transform: translateY(-2px) scale(1.04);
             box-shadow: 0 4px 16px rgba(94,198,231,0.16);
         }
+        .team-actions-section {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 180, 255, 0.08);
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 2px solid #e8f4fd;
+        }
+        .team-actions-header {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #00b4ff;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #f0f8ff;
+        }
+        .team-action-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            background: #f8f9ff;
+            border-radius: 8px;
+            border-left: 4px solid #00b4ff;
+            transition: all 0.3s ease;
+        }
+        .team-action-item:hover {
+            background: #f0f8ff;
+            transform: translateX(4px);
+        }
+        .action-content {
+            flex: 1;
+        }
+        .action-message {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .action-time {
+            color: #666;
+            font-size: 0.85rem;
+        }
+        .action-status {
+            margin-left: 16px;
+        }
+        .status-decline {
+            color: #dc3545;
+            font-size: 1.2rem;
+        }
+        .status-approval {
+            color: #28a745;
+            font-size: 1.2rem;
+        }
+        .status-info {
+            color: #17a2b8;
+            font-size: 1.2rem;
+        }
         @media (max-width: 1200px) {
             .dashboard-container {
                 max-width: 98vw;
@@ -186,15 +408,119 @@
 {% endblock %}
 {% block body %}
     {% include 'navbar.html.twig' %}
-
-<link rel="icon" href="assets/images/ph1.png" type="image/png">
-
+    
     <div class="dashboard-container">
+        <h2>🎯 Admin Dashboard</h2>
+        
+        
+        <!-- Notifications Section -->
+        <div class="notifications-section">
+            <div class="notifications-header">
+                🔔 Nouvelles Notifications 
+                {% if notifications is defined %}({{ notifications|length }}){% else %}(0){% endif %}
+            </div>
+            {% if notifications is defined and notifications|length > 0 %}
+                {% for notification in notifications %}
+                <div class="notification-item notification-type-{{ notification.type }} {% if notification.type == 'decline' %}decline-highlight{% endif %}" 
+                     data-notification-id="{{ notification.id }}">
+                    <p class="notification-message">
+                        {% if notification.type == 'decline' %}
+                            🚫 {{ notification.message }}
+                        {% else %}
+                            {{ notification.message }}
+                        {% endif %}
+                    </p>
+                    <div class="notification-time">{{ notification.createdAt|date('d/m/Y H:i') }}</div>
+                    <button class="mark-read-btn" onclick="markAsRead({{ notification.id }})">✓ Lu</button>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-notifications">
+                    Aucune nouvelle notification
+                </div>
+            {% endif %}
+        </div>
+        
         {% for label, messages in app.flashes %}
             {% for message in messages %}
                 <div class="alert alert-{{ label }}">{{ message }}</div>
             {% endfor %}
         {% endfor %}
+        
+        <!-- Team Actions Section -->
+        {% if team_notifications is defined and team_notifications|length > 0 %}
+        <div class="team-actions-section">
+            <div class="team-actions-header">
+                👥 Team Actions & Updates
+            </div>
+            {% for notification in team_notifications %}
+            <div class="team-action-item">
+                <div class="action-content">
+                    <div class="action-message">{{ notification.message }}</div>
+                    <div class="action-time">{{ notification.createdAt|date('Y-m-d H:i') }}</div>
+                </div>
+                <div class="action-status">
+                    {% if notification.type == 'decline' %}
+                        <span class="status-decline">❌</span>
+                    {% elseif notification.type == 'approval' %}
+                        <span class="status-approval">✅</span>
+                    {% else %}
+                        <span class="status-info">ℹ️</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Manage Opportunities Section -->
+        <div class="opportunities-section">
+            <div class="opportunities-header">
+                📋 Manage Opportunities
+            </div>
+            {% if opportunities is defined and opportunities|length > 0 %}
+                <div class="opportunities-table-container">
+                    <table class="opportunities-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Company</th>
+                                <th>Contact</th>
+                                <th>Deadline</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for opportunity in opportunities %}
+                            <tr>
+                                <td>{{ opportunity.name }}</td>
+                                <td>{{ opportunity.company }}</td>
+                                <td>{{ opportunity.contact }}</td>
+                                <td>{{ opportunity.closeDate|date('d/m/Y') }}</td>
+                                <td>
+                                    <span class="status-badge status-{{ opportunity.status|lower }}">
+                                        {{ opportunity.status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn-view" onclick="viewOpportunity({{ opportunity.id }})">View</button>
+                                        <button class="btn-edit" onclick="editOpportunity({{ opportunity.id }})">Edit</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="no-opportunities">
+                    Aucune opportunité disponible
+                </div>
+            {% endif %}
+        </div>
+        
         <h2>Add a new user</h2>
         <form class="add-user-form" method="post" action="{{ path('admin_add_user') }}" autocomplete="off">
             <label for="email">Email</label>
@@ -206,11 +532,63 @@
                 <option value="" selected disabled hidden></option>
                 <option value="ROLE_USER">User</option>
                 <option value="ROLE_RH">RH</option>
+                <option value="ROLE_TECHNICAL_TEAM">Technical Team</option>
+                <option value="ROLE_FINANCIAL_TEAM">Financial Team</option>
                 <option value="ROLE_ADMIN">Admin</option>
-                <option value="ROLE_TECHNICIEN">Technicien</option>
             </select>
             <button type="submit">Add user</button>
         </form>
         <button onclick="window.location.href='{{ path('admin_new_users') }}'" class="add-user-form-btn" id="new-users-btn">Users</button>
     </div>
-{% endblock %}
+
+<script>
+function viewOpportunity(id) {
+    // Redirect to opportunity details page
+    window.location.href = '/admin/opportunity/' + id;
+}
+
+function editOpportunity(id) {
+    // Redirect to opportunity edit page
+    window.location.href = '/admin/opportunity/' + id + '/edit';
+}
+
+function markAsRead(notificationId) {
+    fetch(`/admin/notification/${notificationId}/mark-read`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Remove the notification from the DOM
+            const notificationElement = document.querySelector(`[data-notification-id="${notificationId}"]`);
+            if (notificationElement) {
+                notificationElement.style.opacity = '0';
+                setTimeout(() => {
+                    notificationElement.remove();
+                    // Update notification count
+                    const countElement = document.querySelector('.notifications-header');
+                    const remaining = document.querySelectorAll('.notification-item').length - 1;
+                    if (countElement) {
+                        countElement.innerHTML = `🔔 Nouvelles Notifications (${remaining})`;
+                    }
+                    // Show "no notifications" message if none left
+                    if (remaining === 0) {
+                        const notificationsSection = document.querySelector('.notifications-section');
+                        const noNotificationsDiv = document.createElement('div');
+                        noNotificationsDiv.className = 'no-notifications';
+                        noNotificationsDiv.textContent = 'Aucune nouvelle notification';
+                        notificationsSection.appendChild(noNotificationsDiv);
+                    }
+                }, 300);
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Error marking notification as read:', error);
+    });
+}
+</script>
+{% endblock %} 

@@ -84,14 +84,26 @@ class YesAuthenticator extends AbstractLoginFormAuthenticator
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
     {
         $user = $token->getUser();
-        if ($user instanceof \App\Entity\User && in_array('ROLE_ADMIN', $user->getRoles(), true)) {
-            return new RedirectResponse($this->router->generate('admin_home'));
+        if ($user instanceof \App\Entity\User) {
+            $roles = $user->getRoles();
+            if (in_array('ROLE_ADMIN', $roles, true)) {
+                return new RedirectResponse($this->router->generate('admin_home'));
+            }
+            // Redirection pour les RH
+            if (in_array('ROLE_RH', $roles, true)) {
+                return new RedirectResponse($this->router->generate('rh_home'));
+            }
+            // Redirection pour l'équipe technique
+            if (in_array('ROLE_TECHNICAL_TEAM', $roles, true)) {
+                return new RedirectResponse($this->router->generate('technician_dashboard'));
+            }
+            // Redirection pour l'équipe financière
+            if (in_array('ROLE_FINANCIAL_TEAM', $roles, true)) {
+                return new RedirectResponse($this->router->generate('finance_dashboard'));
+            }
         }
-        if ($user instanceof \App\Entity\User && in_array('ROLE_TECHNICIEN', $user->getRoles(), true)) {
-            return new RedirectResponse($this->router->generate('admin_home'));
-        }
-        // Les utilisateurs RH sont redirigés vers la page d'accueil RH
-        return new RedirectResponse($this->router->generate('rh_home'));
+        // Redirection par défaut pour les autres utilisateurs
+        return new RedirectResponse($this->router->generate('app_home'));
     }
     
     protected function getLoginUrl(Request $request): string

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Files from RH Team</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: linear-gradient(135deg, #a8ff78 0%, #78ffd6 100%);
+            color: #333;
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px 8px 0 0;
+        }
+        .content {
+            background: #f9f9f9;
+            padding: 20px;
+            border: 1px solid #ddd;
+        }
+        .footer {
+            background: #333;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            border-radius: 0 0 8px 8px;
+            font-size: 12px;
+        }
+        .file-list {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .file-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .file-item:last-child {
+            border-bottom: none;
+        }
+        .file-name {
+            font-weight: bold;
+            color: #2c5aa0;
+        }
+        .file-size {
+            color: #666;
+            font-size: 12px;
+        }
+        .message-box {
+            background: #e8f4fd;
+            border-left: 4px solid #2c5aa0;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 4px 4px 0;
+        }
+        .sender-info {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📁 Files from RH Team</h1>
+        <p>You have received files from the Human Resources department</p>
+    </div>
+    
+    <div class="content">
+        <div class="sender-info">
+            <strong>Sent by:</strong> {{ sender.firstName }} {{ sender.lastName }}<br>
+            <strong>Email:</strong> {{ sender.email }}<br>
+            <strong>Date:</strong> {{ "now"|date("d/m/Y H:i") }}
+        </div>
+
+        {% if message %}
+        <div class="message-box">
+            <h3>📝 Message:</h3>
+            <p>{{ message|nl2br }}</p>
+        </div>
+        {% endif %}
+
+        <div class="file-list">
+            <h3>📎 Attached Files ({{ files|length }}):</h3>
+            {% for file in files %}
+            <div class="file-item">
+                <div class="file-name">{{ file.originalFilename }}</div>
+                <div class="file-size">Size: {{ file.formattedFileSize }} | Type: {{ file.mimeType }}</div>
+                {% if file.description %}
+                <div style="color: #666; font-style: italic; margin-top: 4px;">{{ file.description }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <div style="margin-top: 20px; padding: 15px; background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 4px;">
+            <strong>📋 Next Steps:</strong>
+            <ul>
+                <li>Review the attached files</li>
+                <li>Contact the RH team if you have any questions</li>
+                <li>Process the files according to your department's procedures</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>This email was sent automatically from the RH Dashboard System</p>
+        <p>© {{ "now"|date("Y") }} Company Name - All rights reserved</p>
+    </div>
+</body>
+</html>

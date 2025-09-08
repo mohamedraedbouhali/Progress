@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RH Notification - New Opportunity for Financial Review</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f8f9fa;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #17a2b8 0%, #20c997 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        .opportunity-details {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #17a2b8;
+        }
+        .detail-row {
+            display: flex;
+            margin-bottom: 10px;
+            padding: 5px 0;
+        }
+        .detail-label {
+            font-weight: bold;
+            color: #17a2b8;
+            min-width: 120px;
+        }
+        .detail-value {
+            flex: 1;
+        }
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #17a2b8 0%, #20c997 100%);
+            color: white;
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            font-size: 14px;
+            color: #666;
+            text-align: center;
+        }
+        .highlight {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #ffc107;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 New Opportunity for Financial Review</h1>
+            <p>RH Team has notified you about a new opportunity</p>
+        </div>
+
+        <p>Hello Finance Team,</p>
+        
+        <p>The RH department has identified a new opportunity that requires financial review and approval. Please find the details below:</p>
+
+        <div class="opportunity-details">
+            <h3 style="color: #17a2b8; margin-top: 0;">📋 Opportunity Details</h3>
+            
+            <div class="detail-row">
+                <span class="detail-label">Name:</span>
+                <span class="detail-value">{{ opportunity.name }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="detail-label">Company:</span>
+                <span class="detail-value">{{ opportunity.company }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="detail-label">Contact:</span>
+                <span class="detail-value">{{ opportunity.contact }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="detail-label">Value:</span>
+                <span class="detail-value"><strong>{{ opportunity.value }} DT</strong></span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="detail-label">Deadline:</span>
+                <span class="detail-value">{{ opportunity.closeDate ? opportunity.closeDate|date('Y-m-d') : 'Not specified' }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="detail-label">Status:</span>
+                <span class="detail-value">{{ opportunity.status }}</span>
+            </div>
+            
+            {% if opportunity.description %}
+            <div class="detail-row">
+                <span class="detail-label">Description:</span>
+                <span class="detail-value">{{ opportunity.description }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="highlight">
+            <strong>⚡ Action Required:</strong> This opportunity requires financial review and approval. Please log in to your finance dashboard to accept or decline this opportunity.
+        </div>
+
+        <div style="text-align: center;">
+            <a href="{{ app.request.schemeAndHttpHost }}/finance" class="cta-button">
+                🔗 Access Finance Dashboard
+            </a>
+        </div>
+
+        <p><strong>Next Steps:</strong></p>
+        <ul>
+            <li>Review the opportunity details carefully</li>
+            <li>Assess the financial viability and risk</li>
+            <li>Accept or decline the opportunity in your dashboard</li>
+            <li>Update the status as you progress with the review</li>
+        </ul>
+
+        <div class="footer">
+            <p><strong>Notified by:</strong> {{ rh_user.name ?: rh_user.email }} (RH Department)</p>
+            <p><strong>Notification sent:</strong> {{ "now"|date('Y-m-d H:i:s') }}</p>
+            <hr style="margin: 15px 0;">
+            <p>This is an automated notification from the RH system. Please do not reply to this email.</p>
+        </div>
+    </div>
+</body>
+</html>

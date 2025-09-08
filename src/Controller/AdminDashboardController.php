@@ -12,21 +12,73 @@ use App\Entity\User;
 use App\Repository\UserRepository;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Doctrine\ORM\EntityManagerInterface;
+use App\Entity\Notification;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class AdminDashboardController extends AbstractController
 {
     #[Route('/admin/dashboard', name: 'admin_dashboard')]
-    public function index(OpportunityRepository $opportunityRepository, UserRepository $userRepository): Response
+    #[IsGranted('ROLE_ADMIN')]
+    public function index(OpportunityRepository $opportunityRepository, UserRepository $userRepository, EntityManagerInterface $entityManager): Response
     {
+        $user = $this->getUser();
         $opportunities = $opportunityRepository->findAll();
         $newUsers = $userRepository->findBy(['isNew' => true]);
+        
+        // Get all notifications for current admin user (including team actions)
+        $notifications = [];
+        $teamNotifications = [];
+        if ($user) {
+            // Get all notifications including decline notifications from finance team
+            $sql = 'SELECT n.* FROM notification n WHERE n.recipient_id = ? ORDER BY n.created_at DESC LIMIT 20';
+            $stmt = $entityManager->getConnection()->prepare($sql);
+            $result = $stmt->executeQuery([$user->getId()]);
+            $notificationData = $result->fetchAllAssociative();
+            
+            // Get team action notifications (technician/finance approvals/declines)
+            $teamSql = 'SELECT n.* FROM notification n WHERE n.recipient_id = ? AND (n.type = "decline" OR n.type = "approval" OR n.type = "info" OR n.type = "decision") ORDER BY n.created_at DESC LIMIT 15';
+            $teamStmt = $entityManager->getConnection()->prepare($teamSql);
+            $teamResult = $teamStmt->executeQuery([$user->getId()]);
+            $teamNotificationData = $teamResult->fetchAllAssociative();
+            
+            // Debug: Log the query results
+            error_log('All notifications query for user ' . $user->getId() . ': ' . count($notificationData) . ' results');
+            error_log('Team notifications query for user ' . $user->getId() . ': ' . count($teamNotificationData) . ' results');
+            foreach ($notificationData as $data) {
+                error_log('Notification: ' . $data['message'] . ' - Type: ' . $data['type'] . ' - Read: ' . $data['is_read']);
+            }
+            
+            // Convert to Notification entities
+            $notificationRepository = $entityManager->getRepository(Notification::class);
+            foreach ($notificationData as $data) {
+                $notification = $notificationRepository->find($data['id']);
+                if ($notification) {
+                    // Separate unread notifications for the red notification section
+                    if (!$notification->getIsRead()) {
+                        $notifications[] = $notification;
+                    }
+                }
+            }
+            
+            foreach ($teamNotificationData as $data) {
+                $notification = $notificationRepository->find($data['id']);
+                if ($notification) {
+                    $teamNotifications[] = $notification;
+                }
+            }
+        }
+        
         return $this->render('admin_dashboard.html.twig', [
             'opportunities' => $opportunities,
-            'new_users' => $newUsers
+            'new_users' => $newUsers,
+            'notifications' => $notifications,
+            'team_notifications' => $teamNotifications
         ]);
     }
 
     #[Route('/admin/add-user', name: 'admin_add_user', methods: ['POST'])]
+    #[IsGranted('ROLE_ADMIN')]
     public function addUser(
         Request $request,
         UserRepository $userRepository,
@@ -54,6 +106,7 @@ class AdminDashboardController extends AbstractController
     }
 
     #[Route('/admin/user/{id}/edit', name: 'admin_edit_user')]
+    #[IsGranted('ROLE_ADMIN')]
     public function editUser(int $id, Request $request, UserRepository $userRepository, UserPasswordHasherInterface $passwordHasher): Response
     {
         $user = $userRepository->find($id);
@@ -74,6 +127,7 @@ class AdminDashboardController extends AbstractController
     }
 
     #[Route('/admin/user/{id}/delete', name: 'admin_delete_user')]
+    #[IsGranted('ROLE_ADMIN')]
     public function deleteUser(int $id, UserRepository $userRepository): Response
     {
         $user = $userRepository->find($id);
@@ -85,6 +139,7 @@ class AdminDashboardController extends AbstractController
     }
 
     #[Route('/admin/user/{id}/mark-not-new', name: 'admin_mark_user_not_new')]
+    #[IsGranted('ROLE_ADMIN')]
     public function markUserNotNew(int $id, UserRepository $userRepository): Response
     {
         $user = $userRepository->find($id);
@@ -97,13 +152,34 @@ class AdminDashboardController extends AbstractController
     }
 
     #[Route('/admin/new-users', name: 'admin_new_users')]
-    public function newUsers(UserRepository $userRepository): Response
+    #[IsGranted('ROLE_ADMIN')]
+    public function newUsers(UserRepository $userRepository, EntityManagerInterface $entityManager): Response
     {
         $newUsers = $userRepository->findBy(['isNew' => true]);
         $allUsers = $userRepository->findAll();
+        
+        // Get decline notifications for admin history
+        $user = $this->getUser();
+        $declineNotifications = [];
+        if ($user) {
+            $sql = 'SELECT n.* FROM notification n WHERE n.recipient_id = ? AND n.type = "decline" ORDER BY n.created_at DESC LIMIT 20';
+            $stmt = $entityManager->getConnection()->prepare($sql);
+            $result = $stmt->executeQuery([$user->getId()]);
+            $notificationData = $result->fetchAllAssociative();
+            
+            $notificationRepository = $entityManager->getRepository(Notification::class);
+            foreach ($notificationData as $data) {
+                $notification = $notificationRepository->find($data['id']);
+                if ($notification) {
+                    $declineNotifications[] = $notification;
+                }
+            }
+        }
+        
         return $this->render('admin_new_users.html.twig', [
             'new_users' => $newUsers,
-            'all_users' => $allUsers
+            'all_users' => $allUsers,
+            'decline_notifications' => $declineNotifications
         ]);
     }
 
@@ -144,5 +220,25 @@ class AdminDashboardController extends AbstractController
     {
         // Affiche un formulaire de changement de mot de passe
         return $this->render('admin/change_password.html.twig');
+    }
+
+    #[Route('/admin/notification/{id}/mark-read', name: 'admin_mark_notification_read', methods: ['POST'])]
+    #[IsGranted('ROLE_ADMIN')]
+    public function markNotificationRead(int $id, EntityManagerInterface $entityManager): Response
+    {
+        $user = $this->getUser();
+        if (!$user) {
+            return $this->json(['success' => false, 'error' => 'Not authenticated'], 403);
+        }
+
+        $notification = $entityManager->getRepository(Notification::class)->find($id);
+        if (!$notification || $notification->getRecipient() !== $user) {
+            return $this->json(['success' => false, 'error' => 'Notification not found'], 404);
+        }
+
+        $notification->setIsRead(true);
+        $entityManager->flush();
+
+        return $this->json(['success' => true]);
     }
 } 

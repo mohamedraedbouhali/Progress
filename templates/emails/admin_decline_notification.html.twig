@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Opportunité Déclinée - Notification Admin</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f8f9fa;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        .decline-info {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-left: 4px solid #f39c12;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .decline-message {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #dc3545;
+        }
+        .opportunity-details {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #17a2b8;
+        }
+        .detail-row {
+            display: flex;
+            margin-bottom: 10px;
+            padding: 5px 0;
+        }
+        .detail-label {
+            font-weight: bold;
+            color: #17a2b8;
+            min-width: 120px;
+        }
+        .detail-value {
+            flex: 1;
+        }
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #17a2b8 0%, #20c997 100%);
+            color: white;
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            font-size: 14px;
+            color: #666;
+            text-align: center;
+        }
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        .alert-warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+        }
+        .user-info {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚫 Opportunité Déclinée</h1>
+            <p>{% if declineType == 'technician' %}Un technicien{% else %}L'équipe finance{% endif %} a décliné une opportunité</p>
+        </div>
+
+        <p>Bonjour Administrateur,</p>
+        
+        <div class="alert alert-warning">
+            <strong>⚠️ Action Requise:</strong> Une opportunité a été déclinée et nécessite votre attention.
+        </div>
+
+        <div class="user-info">
+            <h3 style="margin-top: 0; color: #495057;">👤 Déclinée par:</h3>
+            {% if declineType == 'technician' %}
+                <strong>Technicien:</strong> {{ technician.name ?: technician.email }}<br>
+                <strong>Email:</strong> {{ technician.email }}
+            {% else %}
+                <strong>Finance:</strong> {{ financeUser.name ?: financeUser.email }}<br>
+                <strong>Email:</strong> {{ financeUser.email }}
+            {% endif %}
+        </div>
+
+        <div class="decline-message">
+            <h3 style="color: #dc3545; margin-top: 0;">💬 Raison du refus:</h3>
+            <p style="font-style: italic; font-size: 1.1em; margin: 0;">
+                "{{ declineMessage }}"
+            </p>
+        </div>
+
+        <div class="opportunity-details">
+            <h3 style="color: #17a2b8; margin-top: 0;">📋 Détails de l'opportunité</h3>
+            
+            <div class="detail-row">
+                <span class="detail-label">Nom:</span>
+                <span class="detail-value">{{ opportunity.name }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="detail-label">Entreprise:</span>
+                <span class="detail-value">{{ opportunity.company }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="detail-label">Contact:</span>
+                <span class="detail-value">{{ opportunity.contact }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="detail-label">Valeur:</span>
+                <span class="detail-value"><strong>{{ opportunity.value }} DT</strong></span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="detail-label">Date limite:</span>
+                <span class="detail-value">{{ opportunity.closeDate ? opportunity.closeDate|date('Y-m-d') : 'Non spécifiée' }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="detail-label">Statut:</span>
+                <span class="detail-value">{{ opportunity.status }}</span>
+            </div>
+            
+            {% if opportunity.description %}
+            <div class="detail-row">
+                <span class="detail-label">Description:</span>
+                <span class="detail-value">{{ opportunity.description }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="decline-info">
+            <h3 style="margin-top: 0; color: #856404;">📝 Actions recommandées:</h3>
+            <ul style="margin: 10px 0;">
+                <li>Examiner la raison du refus</li>
+                <li>Contacter {% if declineType == 'technician' %}le technicien{% else %}l'équipe finance{% endif %} pour plus de détails si nécessaire</li>
+                <li>Décider si l'opportunité doit être réassignée ou modifiée</li>
+                <li>Mettre à jour le statut de l'opportunité dans le système</li>
+            </ul>
+        </div>
+
+        <div style="text-align: center;">
+            <a href="{{ app_url }}/admin" class="cta-button">
+                🔗 Accéder au Tableau de Bord Admin
+            </a>
+        </div>
+
+        <div class="footer">
+            <p><strong>Notification envoyée:</strong> {{ "now"|date('Y-m-d H:i:s') }}</p>
+            <p><strong>Type de refus:</strong> {% if declineType == 'technician' %}Technicien{% else %}Finance{% endif %}</p>
+            <hr style="margin: 15px 0;">
+            <p>Ceci est une notification automatique du système. Veuillez ne pas répondre à cet email.</p>
+        </div>
+    </div>
+</body>
+</html>

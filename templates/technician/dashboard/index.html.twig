@@ -1,0 +1,263 @@
+{% extends 'technician/base.html.twig' %}
+
+{% block title %}Tableau de bord - Espace Technicien{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .card {
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card-header {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        .file-upload-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            background-color: #f8f9fa;
+        }
+        .file-list {
+            margin-top: 20px;
+        }
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border: 1px solid #dee2e6;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            background-color: white;
+        }
+        .file-info {
+            flex: 1;
+        }
+        .file-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .decision-badge {
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        .status-approved {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .status-rejected {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-speedometer2"></i> Tableau de bord</h2>
+        <a href="#uploadSection" class="btn btn-primary">
+            <i class="bi bi-upload"></i> Nouveau fichier
+        </a>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Opportunités assignées</h5>
+                    <h2 class="text-primary">{{ assignedOpportunities|length }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Fichiers téléversés</h5>
+                    <h2 class="text-success">{{ files|length }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Décisions en attente</h5>
+                    <h2 class="text-warning">{{ files|filter(f => f.decision == 'pending')|length }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <i class="bi bi-upload"></i> Téléverser un nouveau fichier
+        </div>
+        <div class="card-body" id="uploadSection">
+            <form id="uploadForm" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label for="opportunity" class="form-label">Opportunité</label>
+                    <select class="form-select" id="opportunity" required>
+                        <option value="">Sélectionner une opportunité</option>
+                        {% for opportunity in assignedOpportunities %}
+                            <option value="{{ opportunity.id }}">{{ opportunity.name }} - {{ opportunity.company }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="file" class="form-label">Fichier</label>
+                    <input class="form-control" type="file" id="file" required>
+                </div>
+                <div class="mb-3">
+                    <label for="decision" class="form-label">Décision</label>
+                    <select class="form-select" id="decision">
+                        <option value="pending">En attente</option>
+                        <option value="approved">Approuvé</option>
+                        <option value="rejected">Rejeté</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-upload"></i> Téléverser
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <div class="card-header">
+            <i class="bi bi-files"></i> Mes fichiers récents
+        </div>
+        <div class="card-body">
+            {% if files|length > 0 %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Nom du fichier</th>
+                                <th>Opportunité</th>
+                                <th>Date</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for file in files %}
+                                <tr>
+                                    <td>{{ file.originalName }}</td>
+                                    <td>{{ file.opportunity.name }}</td>
+                                    <td>{{ file.uploadedAt|date('d/m/Y H:i') }}</td>
+                                    <td>
+                                        <span class="decision-badge status-{{ file.decision }}">
+                                            {% if file.decision == 'pending' %}
+                                                En attente
+                                            {% elseif file.decision == 'approved' %}
+                                                Approuvé
+                                            {% else %}
+                                                Rejeté
+                                            {% endif %}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{{ path('technician_file_download', {'id': file.id}) }}" 
+                                           class="btn btn-sm btn-outline-primary"
+                                           title="Télécharger">
+                                            <i class="bi bi-download"></i>
+                                        </a>
+                                        <button class="btn btn-sm btn-outline-secondary update-decision" 
+                                                data-file-id="{{ file.id }}"
+                                                title="Modifier la décision">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    Aucun fichier téléversé pour le moment.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        $(document).ready(function() {
+            // Gestion de la soumission du formulaire d'upload
+            $('#uploadForm').on('submit', function(e) {
+                e.preventDefault();
+                
+                const opportunityId = $('#opportunity').val();
+                const fileInput = $('#file')[0].files[0];
+                const decision = $('#decision').val();
+                
+                if (!opportunityId || !fileInput) {
+                    alert('Veuillez sélectionner une opportunité et un fichier');
+                    return;
+                }
+                
+                const formData = new FormData();
+                formData.append('file', fileInput);
+                formData.append('decision', decision);
+                
+                $.ajax({
+                    url: `/technician/file/upload/${opportunityId}`,
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function(response) {
+                        if (response.success) {
+                            window.location.reload();
+                        } else {
+                            alert('Erreur lors du téléversement du fichier');
+                        }
+                    },
+                    error: function() {
+                        alert('Une erreur est survenue');
+                    }
+                });
+            });
+            
+            // Gestion du changement de décision
+            $('.update-decision').on('click', function() {
+                const fileId = $(this).data('file-id');
+                const newDecision = prompt('Changer le statut (pending/approved/rejected):', 'pending');
+                
+                if (newDecision && ['pending', 'approved', 'rejected'].includes(newDecision)) {
+                    $.ajax({
+                        url: `/technician/file/update-decision/${fileId}`,
+                        type: 'POST',
+                        data: { decision: newDecision },
+                        success: function(response) {
+                            if (response.success) {
+                                window.location.reload();
+                            } else {
+                                alert('Erreur lors de la mise à jour du statut');
+                            }
+                        },
+                        error: function() {
+                            alert('Une erreur est survenue');
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+{% endblock %}

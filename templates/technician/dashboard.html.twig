@@ -1,0 +1,782 @@
+{% extends 'technician/base.html.twig' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        body { 
+            background: linear-gradient(135deg, #a8ff78 0%, #78ffd6 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .container { max-width: 900px; margin: 60px auto 0 auto; padding: 20px; }
+        .main-content { display: flex; flex-direction: column; align-items: center; }
+        
+        .dashboard-card {
+            border: none;
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(0, 180, 255, 0.10);
+            transition: all 0.3s ease;
+            background: #fff;
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 180, 255, 0.3);
+        }
+        
+        .file-upload-section, .opportunities-section {
+            background: #fff;
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(0, 180, 255, 0.10);
+            padding: 50px 40px;
+            width: 100%;
+            margin-bottom: 32px;
+            border: 3px solid;
+            border-image: linear-gradient(90deg, #00b4ff 0%, #ffe066 100%) 1;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .file-upload-section::before, .opportunities-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #00b4ff 0%, #ffe066 100%);
+        }
+        
+        .file-list {
+            margin-top: 2rem;
+        }
+        
+        .file-upload-card {
+            border: 2px dashed #dee2e6;
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+            background: #fff;
+        }
+        
+        .file-upload-card:hover {
+            border-color: #00b4ff;
+            background-color: #f8f9fa;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .file-upload-icon {
+            font-size: 3rem;
+            color: #00b4ff;
+            margin-bottom: 1rem;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .file-input-label {
+            display: block;
+            border: 1px solid #dee2e6;
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+            background: #fff;
+        }
+        
+        .file-input-label:hover {
+            border-color: #00b4ff;
+            background-color: #f8f9fa;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 180, 255, 0.2);
+        }
+        
+        .selected-file {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 16px;
+            padding: 0.8rem 1.2rem;
+            margin-top: 1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .opportunity-card { 
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e0e0e0;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+        
+        .opportunity-card:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15); 
+        }
+        
+        .opportunity-title { 
+            font-size: 1.3rem; 
+            font-weight: 800; 
+            color: #00b4ff; 
+            margin-bottom: 4px; 
+        }
+        
+        .opportunity-company { 
+            font-size: 1rem; 
+            color: #666; 
+            font-weight: 600; 
+        }
+        
+        .opportunity-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: flex-start; 
+            margin-bottom: 12px; 
+        }
+        
+        .opportunity-actions { 
+            display: flex; 
+            gap: 8px; 
+            align-items: center; 
+        }
+        
+        .btn-primary { 
+            background: linear-gradient(135deg, #00b4ff 0%, #ffe066 100%); 
+            color: #222; 
+            border: none; 
+            padding: 15px 40px; 
+            border-radius: 30px; 
+            cursor: pointer; 
+            font-weight: 700; 
+            font-size: 1.1rem; 
+            transition: all 0.3s ease; 
+            box-shadow: 0 4px 15px rgba(0, 180, 255, 0.2); 
+        }
+        
+        .btn-primary:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 8px 25px rgba(0, 180, 255, 0.3); 
+            color: #0077b6; 
+        }
+        
+        .btn-approve { 
+            background: linear-gradient(90deg, #28a745 0%, #20c997 100%); 
+            color: white; 
+            border: none; 
+            padding: 8px 16px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-size: 0.9rem; 
+            font-weight: 600; 
+            transition: all 0.3s ease; 
+        }
+        
+        .btn-approve:hover { 
+            background: linear-gradient(90deg, #218838 0%, #1ea085 100%); 
+            color: white; 
+            transform: translateY(-1px); 
+        }
+        
+        .btn-decline { 
+            background: #dc3545; 
+            color: white; 
+            border: none; 
+            padding: 8px 12px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-size: 0.9rem; 
+            font-weight: 600; 
+            transition: all 0.3s ease; 
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-decline:hover { 
+            background: #c82333; 
+            transform: translateY(-1px); 
+            box-shadow: 0 2px 8px rgba(220, 53, 69, 0.3);
+        }
+        
+        .section-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 25px; 
+            padding-bottom: 15px; 
+            border-bottom: 2px solid #f0f0f0; 
+        }
+        
+        .section-header h2 { 
+            font-size: 2.8rem; 
+            font-weight: 800; 
+            background: linear-gradient(135deg, #00b4ff 0%, #ffe066 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 40px;
+            text-align: center;
+            letter-spacing: 1.5px;
+            text-shadow: 0 2px 4px rgba(0, 180, 255, 0.1);
+            margin: 0;
+        }
+        
+        /* Flash message animations */
+        @keyframes slideIn {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .flash-message {
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border-left: 4px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .flash-message::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 12px 12px 0 0;
+        }
+
+        @media (max-width: 768px) {
+            .container { margin: 40px 15px 0 15px; padding: 10px; }
+            .opportunities-section, .file-upload-section { padding: 30px 20px; }
+            .section-header h2 { font-size: 2.2rem; margin-bottom: 30px; }
+        }
+        
+        @media (max-width: 480px) {
+            .opportunities-section, .file-upload-section { padding: 25px 15px; }
+            .section-header h2 { font-size: 1.8rem; margin-bottom: 25px; }
+        }
+        
+        .opportunity-card:hover {
+            transform: translateX(5px);
+        }
+        
+        .opportunity-badge {
+            font-size: 0.8rem;
+            padding: 0.25rem 0.5rem;
+        }
+        
+        .opportunity-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        @media (max-width: 768px) {
+            .file-upload-section, .opportunities-section {
+                padding: 1.5rem;
+            }
+            
+            .file-upload-card {
+                padding: 1.5rem;
+            }
+        }
+        
+        /* Style pour le sélecteur de statut */
+        .status-select {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            background-color: #fff;
+            font-size: 0.9rem;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        .status-select:focus {
+            border-color: #00b4ff;
+            outline: 0;
+            box-shadow: 0 0 0 0.2rem rgba(0, 180, 255, 0.25);
+        }
+        
+        .status-select option[value="in_progress"] {
+            background-color: #ffc107;
+            color: #212529;
+        }
+        
+        .status-select option[value="completed"] {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .status-select option[value="on_hold"] {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .status-select option[value="cancelled"] {
+            background-color: #dc3545;
+            color: white;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    {% include 'navbar.html.twig' %}
+    <div class="container">
+        <div class="main-content">
+            <section class="opportunities-section">
+                {% for message in app.flashes('success') %}
+                    <div class="flash-message success" id="flash-{{ loop.index }}" style="background: linear-gradient(135deg, #4caf50 0%, #8bc34a 100%); color: white; padding: 15px 20px; border-radius: 12px; margin-bottom: 20px; text-align: center; font-weight: 600; animation: slideIn 0.5s ease-out; position: relative;">
+                        <span style="display: block; margin-right: 30px;">{{ message }}</span>
+                    </div>
+                {% endfor %}
+                {% for message in app.flashes('error') %}
+                    <div class="flash-message error" id="flash-{{ loop.index }}" style="background: linear-gradient(135deg, #ff4757 0%, #ff3742 100%); color: white; padding: 15px 20px; border-radius: 12px; margin-bottom: 20px; text-align: center; font-weight: 600; animation: slideIn 0.5s ease-out; position: relative;">
+                        <span style="display: block; margin-right: 30px;">{{ message }}</span>
+                    </div>
+                {% endfor %}
+                {% for message in app.flashes('warning') %}
+                    <div class="flash-message warning" id="flash-{{ loop.index }}" style="background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%); color: white; padding: 15px 20px; border-radius: 12px; margin-bottom: 20px; text-align: center; font-weight: 600; animation: slideIn 0.5s ease-out; position: relative;">
+                        <span style="display: block; margin-right: 30px;">{{ message }}</span>
+                    </div>
+                {% endfor %}
+                {% for message in app.flashes('info') %}
+                    <div class="flash-message info" id="flash-{{ loop.index }}" style="background: linear-gradient(135deg, #17a2b8 0%, #20c997 100%); color: white; padding: 15px 20px; border-radius: 12px; margin-bottom: 20px; text-align: center; font-weight: 600; animation: slideIn 0.5s ease-out; position: relative;">
+                        <span style="display: block; margin-right: 30px;">{{ message }}</span>
+                    </div>
+                {% endfor %}
+                
+                <div class="section-header">
+                    <h2>Tableau de bord technicien</h2>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-md-4 mb-4 mb-md-0">
+                        <div class="card dashboard-card h-100">
+                            <div class="card-body text-center">
+                                <div class="display-4 mb-3" style="color: #00b4ff;">
+                                    <i class="bi bi-file-earmark-check"></i>
+                                </div>
+                                <h2 class="h5 card-title">Mes fichiers</h2>
+                                <h2 style="color: #00b4ff;">{{ files|length }}</h2>
+                                <p class="card-text text-muted">Fichiers téléversés</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 mb-4 mb-md-0">
+                        <div class="card dashboard-card h-100">
+                            <div class="card-body text-center">
+                                <div class="display-4 mb-3" style="color: #28a745;">
+                                    <i class="bi bi-check-circle"></i>
+                                </div>
+                                <h2 class="h5 card-title">Opportunités assignées</h2>
+                                <h2 style="color: #00b4ff;">{{ assignedOpportunities|length }}</h2>
+                                <p class="card-text text-muted">En cours de traitement</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="card dashboard-card h-100">
+                            <div class="card-body text-center">
+                                <div class="display-4 mb-3" style="color: #ffc107;">
+                                    <i class="bi bi-bell"></i>
+                                </div>
+                                <h2 class="h5 card-title">Nouvelles notifications</h2>
+                                <h2 style="color: #00b4ff;">{{ notifiedOpportunities|length }}</h2>
+                                <p class="card-text text-muted">Opportunités à examiner</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        
+        {% if notifiedOpportunities|length > 0 %}
+                <div class="notifications-section" style="margin-bottom: 30px;">
+                    <h3 style="color: #00b4ff; font-size: 1.5rem; margin-bottom: 15px;">🔔 Nouvelles opportunités notifiées</h3>
+                    
+                    {% for opportunity in notifiedOpportunities %}
+                    <div class="opportunity-card" data-opportunity-id="{{ opportunity.id }}">
+                        <div class="opportunity-header">
+                            <div>
+                                <h3 class="opportunity-title">{{ opportunity.title }}</h3>
+                                <p class="opportunity-company">Créée le {{ opportunity.createdAt|date('d/m/Y') }}</p>
+                            </div>
+                            <div class="opportunity-actions">
+                                <button class="btn-approve" onclick="approveOpportunity({{ opportunity.id }})">
+                                    <i class="bi bi-check-circle me-1"></i> Accepter
+                                </button>
+                                <button class="btn-decline" onclick="declineOpportunity({{ opportunity.id }})">
+                                    <i class="bi bi-x-circle me-1"></i> Décliner
+                                </button>
+                            </div>
+                        </div>
+                        <div class="opportunity-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Statut</span>
+                                <span class="detail-value"><span class="badge bg-warning opportunity-badge">Nouvelle</span></span>
+                            </div>
+                        </div>
+                        <div class="opportunity-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Décision du technicien</span>
+                                <span class="detail-value"><span class="badge bg-secondary opportunity-badge">En attente</span></span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+        </div>
+        {% endif %}
+        
+        {% if assignedOpportunities|length > 0 %}
+                <div class="assigned-section" style="margin-bottom: 30px;">
+                    <h3 style="color: #28a745; font-size: 1.5rem; margin-bottom: 15px;">✓ Opportunités assignées</h3>
+                    
+                    {% for opportunity in assignedOpportunities %}
+                    <div class="opportunity-card">
+                        <div class="opportunity-header">
+                            <div>
+                                <h3 class="opportunity-title">{{ opportunity.title }}</h3>
+                                <p class="opportunity-company">Créée le {{ opportunity.createdAt|date('d/m/Y') }}</p>
+                            </div>
+                        </div>
+                        <div class="opportunity-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Statut</span>
+                                <span class="detail-value">
+                                    <select class="form-select status-select" data-opportunity-id="{{ opportunity.id }}">
+                                        <option value="in_progress" {% if opportunity.status == 'in_progress' %}selected{% endif %}>En cours</option>
+                                        <option value="completed" {% if opportunity.status == 'completed' %}selected{% endif %}>Terminé</option>
+                                        <option value="on_hold" {% if opportunity.status == 'on_hold' %}selected{% endif %}>En pause</option>
+                                        <option value="cancelled" {% if opportunity.status == 'cancelled' %}selected{% endif %}>Annulé</option>
+                                    </select>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+        {% endif %}
+        
+
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            // Gérer le changement de statut des opportunités
+            document.querySelectorAll('.status-select').forEach(select => {
+                select.addEventListener('change', function() {
+                    const opportunityId = this.getAttribute('data-opportunity-id');
+                    const newStatus = this.value;
+                    
+                    updateOpportunityStatus(opportunityId, newStatus);
+                });
+            });
+            
+            // Fonction pour mettre à jour le statut d'une opportunité
+            function updateOpportunityStatus(opportunityId, newStatus) {
+                fetch(`/technician/opportunity/update-status/${opportunityId}`, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ status: newStatus })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showAlert(`Statut mis à jour avec succès: ${getStatusLabel(newStatus)}`, 'success');
+                    } else {
+                        throw new Error('Erreur lors de la mise à jour du statut');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showAlert('Une erreur est survenue lors de la mise à jour du statut', 'danger');
+                });
+            }
+            
+            // Fonction pour obtenir le libellé du statut
+            function getStatusLabel(status) {
+                const statusLabels = {
+                    'in_progress': 'En cours',
+                    'completed': 'Terminé',
+                    'on_hold': 'En pause',
+                    'cancelled': 'Annulé'
+                };
+                return statusLabels[status] || status;
+            }
+            
+            // Fonctions pour gérer les opportunités
+            window.approveOpportunity = function(opportunityId) {
+                if (confirm('Êtes-vous sûr de vouloir accepter cette opportunité ?')) {
+                    fetch(`/technician/opportunity/approve/${opportunityId}`, {
+                        method: 'POST',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Content-Type': 'application/json'
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            showAlert('Opportunité acceptée avec succès', 'success');
+                            
+                            // Remove the opportunity from notified section
+                            const opportunityCard = document.querySelector(`[data-opportunity-id="${opportunityId}"]`);
+                            if (opportunityCard) {
+                                // Animate removal
+                                opportunityCard.style.transition = 'all 0.5s ease';
+                                opportunityCard.style.opacity = '0';
+                                opportunityCard.style.transform = 'translateX(-100%)';
+                                
+                                setTimeout(() => {
+                                    opportunityCard.remove();
+                                    
+                                    // Check if notifications section is empty
+                                    const notificationsSection = document.querySelector('.notifications-section');
+                                    if (notificationsSection) {
+                                        const remainingCards = notificationsSection.querySelectorAll('.opportunity-card');
+                                        if (remainingCards.length === 0) {
+                                            notificationsSection.innerHTML = '<div class="alert alert-info">Aucune opportunité notifiée pour le moment.</div>';
+                                        }
+                                    }
+                                    
+                                    // Create and add to assigned section
+                                    createAssignedOpportunityCard(data, opportunityId);
+                                    
+                                    // Update counters
+                                    updateCounters();
+                                }, 500);
+                            }
+                        } else {
+                            throw new Error(data.error || 'Erreur lors de l\'acceptation de l\'opportunité');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        showAlert('Une erreur est survenue lors de l\'acceptation de l\'opportunité', 'danger');
+                    });
+                }
+            };
+            
+            // Function to decline opportunity
+            window.declineOpportunity = function(opportunityId) {
+                // Create modal for decline message
+                const modal = document.createElement('div');
+                modal.style.cssText = `
+                    position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+                    background: rgba(0,0,0,0.5); display: flex; align-items: center; 
+                    justify-content: center; z-index: 10000;
+                `;
+                
+                modal.innerHTML = `
+                    <div style="background: white; padding: 30px; border-radius: 15px; max-width: 500px; width: 90%;">
+                        <h3 style="color: #dc3545; margin-bottom: 20px;">📝 Décliner l'opportunité</h3>
+                        <p style="margin-bottom: 20px;">Veuillez expliquer pourquoi vous déclinez cette opportunité. Ce message sera envoyé à l'administrateur.</p>
+                        <textarea id="declineMessage" placeholder="Raison du refus..." style="width: 100%; height: 120px; padding: 10px; border: 2px solid #ddd; border-radius: 8px; resize: vertical; font-family: inherit;"></textarea>
+                        <div style="margin-top: 20px; text-align: right;">
+                            <button onclick="this.closest('.modal').remove()" style="background: #6c757d; color: white; border: none; padding: 10px 20px; border-radius: 8px; margin-right: 10px; cursor: pointer;">Annuler</button>
+                            <button onclick="submitDecline(${opportunityId})" style="background: #dc3545; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer;">Décliner</button>
+                        </div>
+                    </div>
+                `;
+                modal.className = 'modal';
+                document.body.appendChild(modal);
+                
+                // Focus on textarea
+                setTimeout(() => document.getElementById('declineMessage').focus(), 100);
+            };
+            
+            // Submit decline with message
+            window.submitDecline = function(opportunityId) {
+                const message = document.getElementById('declineMessage').value.trim();
+                if (!message) {
+                    alert('Veuillez saisir une raison pour le refus.');
+                    return;
+                }
+                
+                fetch(`/technician/opportunity/decline/${opportunityId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Close modal
+                        document.querySelector('.modal').remove();
+                        
+                        showAlert('Opportunité déclinée avec succès. L\'administrateur a été notifié.', 'info');
+                        
+                        // Remove the opportunity from notified section
+                        const opportunityCard = document.querySelector(`[data-opportunity-id="${opportunityId}"]`);
+                        if (opportunityCard) {
+                            // Animate removal
+                            opportunityCard.style.transition = 'all 0.5s ease';
+                            opportunityCard.style.opacity = '0';
+                            opportunityCard.style.transform = 'translateX(100%)';
+                            
+                            setTimeout(() => {
+                                opportunityCard.remove();
+                                
+                                // Check if notifications section is empty
+                                const notificationsSection = document.querySelector('.notifications-section');
+                                if (notificationsSection) {
+                                    const remainingCards = notificationsSection.querySelectorAll('.opportunity-card');
+                                    if (remainingCards.length === 0) {
+                                        notificationsSection.innerHTML = '<div class="alert alert-info">Aucune opportunité notifiée pour le moment.</div>';
+                                    }
+                                }
+                                
+                                // Update counters
+                                updateCounters();
+                            }, 500);
+                        }
+                    } else {
+                        throw new Error(data.error || 'Erreur lors du refus de l\'opportunité');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showAlert('Une erreur est survenue lors du refus de l\'opportunité', 'danger');
+                });
+            };
+            
+            // Function to create assigned opportunity card
+            function createAssignedOpportunityCard(data, opportunityId) {
+                // Get or create assigned section
+                let assignedSection = document.querySelector('.assigned-section');
+                if (!assignedSection) {
+                    // Create assigned section if it doesn't exist
+                    assignedSection = document.createElement('div');
+                    assignedSection.className = 'assigned-section';
+                    assignedSection.style.marginBottom = '30px';
+                    assignedSection.innerHTML = '<h3 style="color: #28a745; font-size: 1.5rem; margin-bottom: 15px;">✓ Opportunités assignées</h3>';
+                    
+                    // Insert after notifications section or at the end
+                    const notificationsSection = document.querySelector('.notifications-section');
+                    if (notificationsSection) {
+                        notificationsSection.parentNode.insertBefore(assignedSection, notificationsSection.nextSibling);
+                    } else {
+                        document.querySelector('.opportunities-section').appendChild(assignedSection);
+                    }
+                }
+                
+                // Remove "no assigned opportunities" message if it exists
+                const noAssignedMsg = assignedSection.querySelector('.alert-info');
+                if (noAssignedMsg) {
+                    noAssignedMsg.remove();
+                }
+                
+                // Create the opportunity card HTML
+                const cardHTML = `
+                    <div class="opportunity-card">
+                        <div class="opportunity-header">
+                            <div>
+                                <h3 class="opportunity-title">Opportunité acceptée</h3>
+                                <p class="opportunity-company">Acceptée le ${new Date().toLocaleDateString('fr-FR')}</p>
+                            </div>
+                        </div>
+                        <div class="opportunity-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Statut</span>
+                                <span class="detail-value">
+                                    <select class="form-select status-select" data-opportunity-id="${opportunityId}">
+                                        <option value="in_progress" selected>En cours</option>
+                                        <option value="completed">Terminé</option>
+                                        <option value="on_hold">En pause</option>
+                                        <option value="cancelled">Annulé</option>
+                                    </select>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // Add the card to assigned section
+                assignedSection.insertAdjacentHTML('beforeend', cardHTML);
+                
+                // Add event listener to the new status select
+                const newSelect = assignedSection.querySelector(`[data-opportunity-id="${opportunityId}"]`);
+                if (newSelect) {
+                    newSelect.addEventListener('change', function() {
+                        const opportunityId = this.getAttribute('data-opportunity-id');
+                        const newStatus = this.value;
+                        updateOpportunityStatus(opportunityId, newStatus);
+                    });
+                }
+            }
+            
+            // Function to update counters
+            function updateCounters() {
+                // Update assigned opportunities counter
+                const assignedCount = document.querySelectorAll('.assigned-section .opportunity-card').length;
+                const assignedCounterElement = document.querySelector('.card-body h2[style*="color: #00b4ff"]');
+                if (assignedCounterElement && assignedCounterElement.parentElement.querySelector('.card-title').textContent.includes('assignées')) {
+                    assignedCounterElement.textContent = assignedCount;
+                }
+                
+                // Update notifications counter
+                const notificationCount = document.querySelectorAll('.notifications-section .opportunity-card').length;
+                const notificationCounterElement = document.querySelector('.card-body h2[style*="color: #00b4ff"]');
+                const notificationCards = document.querySelectorAll('.card-title');
+                notificationCards.forEach(card => {
+                    if (card.textContent.includes('notifications')) {
+                        const counter = card.parentElement.querySelector('h2[style*="color: #00b4ff"]');
+                        if (counter) {
+                            counter.textContent = notificationCount;
+                        }
+                    }
+                });
+            }
+            
+            // Fonction pour afficher des alertes
+            function showAlert(message, type) {
+                const alertDiv = document.createElement('div');
+                alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+                alertDiv.innerHTML = `
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                `;
+                
+                document.querySelector('.container').insertBefore(alertDiv, document.querySelector('.container').firstChild);
+                
+                // Auto-dismiss after 5 seconds
+                setTimeout(() => {
+                    if (alertDiv.parentNode) {
+                        alertDiv.remove();
+                    }
+                }, 5000);
+            }
+        });
+    </script>
+{% endblock %}

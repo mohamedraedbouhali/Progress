@@ -42,28 +42,39 @@ class UserCrudController extends AbstractCrudController
 
     public function persistEntity(EntityManagerInterface $entityManager, $entityInstance): void
     {
-        if (!$entityInstance instanceof User) return;
+        if (!$entityInstance instanceof User) {
+            parent::persistEntity($entityManager, $entityInstance);
+            return;
+        }
 
-        // Hash the password before persisting the user
-        $hashedPassword = $this->passwordHasher->hashPassword(
-            $entityInstance,
-            $entityInstance->getPassword()
-        );
-        $entityInstance->setPassword($hashedPassword);
+        // Only hash password if it's not empty and not already hashed
+        $plainPassword = $entityInstance->getPassword();
+        if (!empty($plainPassword) && !preg_match('/^\$2[ayb]\$.+$/', $plainPassword)) {
+            $hashedPassword = $this->passwordHasher->hashPassword($entityInstance, $plainPassword);
+            $entityInstance->setPassword($hashedPassword);
+        }
+
+        // Ensure user has at least ROLE_USER
+        if (empty($entityInstance->getRoles())) {
+            $entityInstance->setRoles(['ROLE_USER']);
+        }
 
         parent::persistEntity($entityManager, $entityInstance);
     }
 
     public function updateEntity(EntityManagerInterface $entityManager, $entityInstance): void
     {
-        if (!$entityInstance instanceof User) return;
+        if (!$entityInstance instanceof User) {
+            parent::updateEntity($entityManager, $entityInstance);
+            return;
+        }
 
-        // Hash the password before updating the user
-        $hashedPassword = $this->passwordHasher->hashPassword(
-            $entityInstance,
-            $entityInstance->getPassword()
-        );
-        $entityInstance->setPassword($hashedPassword);
+        // Get the existing user to check for password changes
+        $originalData = $entityManager->getUnitOfWork()->getOriginalEntityData($entityInstance);
+        if (isset($originalData['password']) && $entityInstance->getPassword() !== $originalData['password']) {
+            $hashedPassword = $this->passwordHasher->hashPassword($entityInstance, $entityInstance->getPassword());
+            $entityInstance->setPassword($hashedPassword);
+        }
 
         parent::updateEntity($entityManager, $entityInstance);
     }
@@ -97,9 +108,13 @@ class UserCrudController extends AbstractCrudController
                 ->setChoices([
                     'User' => 'ROLE_USER',
                     'Admin' => 'ROLE_ADMIN',
-                    'RH' => 'ROLE_RH',
-                    'Technicien' => 'ROLE_TECHNICIEN',
-                ])->allowMultipleChoices() //alech yjini warning Array to string conversion ki manhotch hedhi
+                    'Technical Team' => 'ROLE_TECHNICAL_TEAM',
+                    'Financial Team' => 'ROLE_FINANCIAL_TEAM',
+                    'RH' => 'ROLE_RH'
+                ])
+                ->allowMultipleChoices()
+                ->setRequired(true)
+                ->renderExpanded()
                 ->renderExpanded()
                 ->renderAsBadges(),
         ];

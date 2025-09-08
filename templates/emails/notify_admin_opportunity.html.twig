@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔔 Nouvelle opportunité à examiner</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body { 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            line-height: 1.6; 
+            color: #333333;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f7fa;
+        }
+        .container { 
+            max-width: 600px; 
+            margin: 20px auto; 
+            padding: 0 15px;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+        .header { 
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white; 
+            padding: 25px 20px; 
+            text-align: center;
+            position: relative;
+        }
+        .header h2 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+        .content { 
+            padding: 25px; 
+            background: #ffffff;
+        }
+        .opportunity-card {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #4f46e5;
+        }
+        .opportunity-title {
+            color: #1e293b;
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0 0 15px 0;
+        }
+        .detail-row {
+            display: flex;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .detail-label {
+            color: #64748b;
+            min-width: 120px;
+            font-weight: 500;
+        }
+        .detail-value {
+            color: #1e293b;
+            font-weight: 400;
+        }
+        .button {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #4f46e5;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 500;
+            text-align: center;
+            margin: 25px 0 15px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(79, 70, 229, 0.2);
+        }
+        .button:hover {
+            background: #4338ca;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(79, 70, 229, 0.3);
+        }
+        .footer { 
+            margin-top: 30px; 
+            text-align: center; 
+            font-size: 12px; 
+            color: #94a3b8;
+            padding: 15px 0;
+        }
+        .divider {
+            height: 1px;
+            background-color: #e2e8f0;
+            margin: 20px 0;
+        }
+        .signature {
+            margin-top: 25px;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h2>🔔 Nouvelle opportunité à examiner</h2>
+            </div>
+            <div class="content">
+                <p>Bonjour,</p>
+                <p>L'utilisateur RH <strong>{{ user.fullName }}</strong> vous a notifié d'une nouvelle opportunité qui nécessite votre attention :</p>
+                
+                <div class="opportunity-card">
+                    <h3 class="opportunity-title">{{ opportunity.title }}</h3>
+                    <div class="detail-row">
+                        <span class="detail-label">Description :</span>
+                        <span class="detail-value">{{ opportunity.description|default('Aucune description fournie') }}</span>
+                    </div>
+                    {% if opportunity.requiredSkills is not empty %}
+                    <div class="detail-row">
+                        <span class="detail-label">Compétences requises :</span>
+                        <span class="detail-value">{{ opportunity.requiredSkills|join(', ') }}</span>
+                    </div>
+                    {% endif %}
+                    {% if opportunity.location is not empty %}
+                    <div class="detail-row">
+                        <span class="detail-label">Localisation :</span>
+                        <span class="detail-value">{{ opportunity.location }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="detail-row">
+                        <span class="detail-label">Date de création :</span>
+                        <span class="detail-value">{{ opportunity.createdAt|date('d/m/Y H:i') }}</span>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin: 30px 0;">
+                    <a href="{{ absolute_url(path('admin_opportunities')) }}" class="button">
+                        Voir l'opportunité dans l'interface d'administration
+                    </a>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="signature">
+                    <p>Cet email a été envoyé automatiquement par le système de gestion des opportunités.</p>
+                    <p>Pour toute question, veuillez répondre à cet email.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>© {{ "now"|date("Y") }} Gestion des Opportunités. Tous droits réservés.</p>
+        </div>
+    </div>
+</body>
+</html>
+            </div>
+            
+            <p>Cordialement,<br>L'équipe RH</p>
+        </div>
+        <div class="footer">
+            Ceci est un email automatique, merci de ne pas y répondre.
+        </div>
+    </div>
+</body>
+</html>

@@ -142,14 +142,28 @@
                 </span>
             </a>
         {% elseif is_granted('ROLE_RH') %}
-                                <a href="{{ path('rh_dashboard') }}" style="display:flex;align-items:center;text-decoration:none;cursor:pointer;" title="Cliquez pour accéder à la page d'accueil RH">
+            <a href="{{ path('rh_dashboard') }}" style="display:flex;align-items:center;text-decoration:none;cursor:pointer;" title="Cliquez pour accéder à la page d'accueil RH">
                 <span class="avatar"></span>
                 <span class="user-name-or-email" id="navbar-name">
                     {{ app.user is not null ? app.user.name : 'RH' }}
                 </span>
             </a>
+        {% elseif is_granted('ROLE_TECHNICAL_TEAM') %}
+            <a href="{{ path('technician_dashboard') }}" style="display:flex;align-items:center;text-decoration:none;cursor:pointer;" title="Cliquez pour accéder à la page d'accueil Technicien">
+                <span class="avatar"></span>
+                <span class="user-name-or-email" id="navbar-name">
+                    {{ app.user is not null ? app.user.name : 'Technicien' }}
+                </span>
+            </a>
+        {% elseif is_granted('ROLE_FINANCIAL_TEAM') %}
+            <a href="{{ path('finance_dashboard') }}" style="display:flex;align-items:center;text-decoration:none;cursor:pointer;" title="Cliquez pour accéder à la page d'accueil Finance">
+                <span class="avatar"></span>
+                <span class="user-name-or-email" id="navbar-name">
+                    {{ app.user is not null ? app.user.name : 'Finance' }}
+                </span>
+            </a>
         {% else %}
-                                <a href="{{ path('rh_dashboard') }}" style="display:flex;align-items:center;text-decoration:none;cursor:pointer;" title="Cliquez pour accéder à la page d'accueil">
+                                <a href="{{ path('home') }}" style="display:flex;align-items:center;text-decoration:none;cursor:pointer;" title="Cliquez pour accéder à la page d'accueil">
                 <span class="avatar"></span>
                 <span class="user-name-or-email" id="navbar-name">
                     {{ app.user is not null ? app.user.name : 'User' }}
@@ -160,12 +174,17 @@
     <div class="navbar-actions">
         {% if is_granted('ROLE_ADMIN') %}
             <a href="{{ path('admin_profile') }}" class="pill-btn profile-btn">Profile</a>
-            <a href="{{ path('admin_dashboard') }}#add-user-form" class="pill-btn">Add User</a>
+            <a href="{{ path('admin_dashboard') }}#add-user-form" class="pill-btn">Add User and History</a>
             <a href="{{ path('admin_opportunities') }}" class="pill-btn">Manage Opportunities</a>
             <a href="{{ path('admin_change_password') }}" class="pill-btn password-btn">Change Password</a>
         {% elseif is_granted('ROLE_RH') %}
             <a href="{{ path('rh_profile') }}" class="pill-btn profile-btn">Profile</a>
-            <a href="{{ path('admin_change_password') }}" class="pill-btn password-btn">Change Password</a>
+            <a href="{{ path('rh_change_password') }}" class="pill-btn password-btn">Change Password</a>
+        {% elseif is_granted('ROLE_TECHNICAL_TEAM') %}
+            <a href="{{ path('technician_profile') }}" class="pill-btn profile-btn">Profile</a>
+            <a href="{{ path('technician_change_password') }}" class="pill-btn password-btn">Change Password</a>
+        {% elseif is_granted('ROLE_FINANCIAL_TEAM') %}
+            <a href="{{ path('finance_profile') }}" class="pill-btn profile-btn">Profile</a>
         {% else %}
             <a href="{{ path('admin_profile') }}" class="pill-btn profile-btn">Profile</a>
             <a href="{{ path('admin_change_password') }}" class="pill-btn password-btn">Change Password</a>

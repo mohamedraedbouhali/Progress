@@ -142,19 +142,8 @@ class AdminOpportunitiesController extends AbstractController
             return new JsonResponse(['success' => false, 'message' => 'Opportunity not found'], 404);
         }
         
-        // Update opportunity status with emoji prefix
-        $formattedDecision = $decision;
-        if ($decision === 'approved') {
-            $formattedDecision = '✅ Approved';
-        } elseif ($decision === 'rejected') {
-            $formattedDecision = '❌ Rejected';
-        } elseif ($decision === 'pending') {
-            $formattedDecision = '⏳ Pending';
-        } elseif ($decision === 'under_review') {
-            $formattedDecision = '🔍 Under Review';
-        }
-        
-        $opportunity->setStatus($formattedDecision);
+        // Update opportunity status (save plain value for proper template matching)
+        $opportunity->setStatus($decision);
         $entityManager->persist($opportunity);
         
         // Create notification for RH users

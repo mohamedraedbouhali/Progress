@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New File Uploaded - {{ opportunity.name }}</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            line-height: 1.6; 
+            color: #333; 
+            margin: 0; 
+            padding: 0; 
+            background-color: #f4f4f4; 
+        }
+        .container { 
+            max-width: 600px; 
+            margin: 0 auto; 
+            background-color: white; 
+            box-shadow: 0 0 10px rgba(0,0,0,0.1); 
+        }
+        .header { 
+            background: linear-gradient(135deg, #4e73df 0%, #224abe 100%); 
+            color: white; 
+            padding: 30px; 
+            text-align: center; 
+            border-radius: 0; 
+        }
+        .header h1 { 
+            margin: 0; 
+            font-size: 2rem; 
+            font-weight: 700; 
+        }
+        .content { 
+            padding: 30px; 
+            background: white; 
+        }
+        .details { 
+            background: #f8f9fa; 
+            padding: 20px; 
+            border-radius: 10px; 
+            margin: 20px 0; 
+            border-left: 4px solid #4e73df; 
+        }
+        .detail-row { 
+            display: flex; 
+            justify-content: space-between; 
+            margin-bottom: 10px; 
+            padding: 8px 0; 
+            border-bottom: 1px solid #e9ecef; 
+        }
+        .detail-row:last-child { 
+            border-bottom: none; 
+        }
+        .detail-label { 
+            font-weight: 600; 
+            color: #495057; 
+            min-width: 120px; 
+        }
+        .detail-value { 
+            color: #212529; 
+            text-align: right; 
+            flex: 1; 
+        }
+        .button { 
+            display: inline-block; 
+            background-color: #4e73df; 
+            color: white; 
+            text-decoration: none; 
+            padding: 12px 24px; 
+            border-radius: 6px; 
+            font-weight: 500; 
+            margin-top: 20px; 
+        }
+        .footer { 
+            text-align: center; 
+            padding: 20px; 
+            color: #6c757d; 
+            font-size: 0.9rem; 
+            border-top: 1px solid #e9ecef; 
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📄 New File Uploaded</h1>
+        </div>
+        
+        <div class="content">
+            <p>Hello Admin,</p>
+            <p>A new file has been uploaded for the following opportunity:</p>
+            
+            <div class="details">
+                <div class="detail-row">
+                    <span class="detail-label">Opportunity:</span>
+                    <span class="detail-value">{{ opportunity.name }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Company:</span>
+                    <span class="detail-value">{{ opportunity.company }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Uploaded by:</span>
+                    <span class="detail-value">{{ uploadedBy.name ?? uploadedBy.email }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">File name:</span>
+                    <span class="detail-value">{{ fileName }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Upload date:</span>
+                    <span class="detail-value">{{ uploadDate|date('Y-m-d H:i') }}</span>
+                </div>
+            </div>
+            
+            <p>You can view the file by logging into the admin dashboard.</p>
+            
+            <a href="{{ url('admin_dashboard') }}" class="button">Go to Admin Dashboard</a>
+        </div>
+        
+        <div class="footer">
+            <p>This is an automated message. Please do not reply to this email.</p>
+        </div>
+    </div>
+</body>
+</html>

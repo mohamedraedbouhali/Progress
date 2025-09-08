@@ -1,0 +1,163 @@
+{% extends 'technician/base.html.twig' %}
+
+{% block title %}Gérer les opportunités - Espace Technicien{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .card {
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card-header {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        .opportunity-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            background-color: #f8f9fa;
+        }
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .status-notified {
+            background-color: #cff4fc;
+            color: #055160;
+        }
+        .status-in-progress {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        .status-completed {
+            background-color: #d1e7dd;
+            color: #0f5132;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="container py-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">Gérer les opportunités</h1>
+            <div class="d-flex gap-2">
+                <a href="{{ path('technician_dashboard') }}" class="btn btn-outline-primary">
+                    <i class="bi bi-speedometer2 me-2"></i>Tableau de bord
+                </a>
+                <a href="{{ path('app_logout') }}" class="btn btn-outline-danger">
+                    <i class="bi bi-box-arrow-right me-2"></i>Déconnexion
+                </a>
+            </div>
+        </div>
+        
+        {% if notifiedOpportunities|length > 0 %}
+        <div class="opportunity-section mb-4">
+            <h2 class="h4 mb-4">Opportunités notifiées</h2>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Titre</th>
+                            <th>Description</th>
+                            <th>Date</th>
+                            <th>Statut</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for opportunity in notifiedOpportunities %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ opportunity.title }}</div>
+                                </td>
+                                <td>{{ opportunity.description|slice(0, 100) }}{% if opportunity.description|length > 100 %}...{% endif %}</td>
+                                <td>{{ opportunity.createdAt|date('d/m/Y') }}</td>
+                                <td>
+                                    <span class="badge status-badge status-notified">Notifié</span>
+                                </td>
+                                <td class="text-end">
+                                    <form action="{{ path('technician_approve_opportunity', {'id': opportunity.id}) }}" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-success" title="Accepter">
+                                            <i class="bi bi-check-circle me-1"></i>Accepter
+                                        </button>
+                                    </form>
+                                    <form action="{{ path('technician_decline_opportunity', {'id': opportunity.id}) }}" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Décliner">
+                                            <i class="bi bi-x-circle me-1"></i>Décliner
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if assignedOpportunities|length > 0 %}
+        <div class="opportunity-section">
+            <h2 class="h4 mb-4">Mes opportunités</h2>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Titre</th>
+                            <th>Description</th>
+                            <th>Date</th>
+                            <th>Statut</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for opportunity in assignedOpportunities %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ opportunity.title }}</div>
+                                </td>
+                                <td>{{ opportunity.description|slice(0, 100) }}{% if opportunity.description|length > 100 %}...{% endif %}</td>
+                                <td>{{ opportunity.createdAt|date('d/m/Y') }}</td>
+                                <td>
+                                    <span class="badge status-badge status-in-progress">En cours</span>
+                                </td>
+                                <td class="text-end">
+                                    <a href="#" class="btn btn-sm btn-primary" title="Voir les détails">
+                                        <i class="bi bi-eye me-1"></i>Détails
+                                    </a>
+                                    <a href="#" class="btn btn-sm btn-outline-secondary" title="Téléverser un fichier">
+                                        <i class="bi bi-upload me-1"></i>Fichier
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if notifiedOpportunities|length == 0 and assignedOpportunities|length == 0 %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>Aucune opportunité disponible pour le moment.
+        </div>
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // JavaScript pour la gestion des opportunités si nécessaire
+        });
+    </script>
+{% endblock %}

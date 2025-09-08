@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Opportunity Declined - RH Notification</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            line-height: 1.6; 
+            color: #333; 
+            margin: 0; 
+            padding: 0; 
+            background-color: #f4f4f4; 
+        }
+        .container { 
+            max-width: 600px; 
+            margin: 0 auto; 
+            background-color: white; 
+            box-shadow: 0 0 10px rgba(0,0,0,0.1); 
+        }
+        .header { 
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); 
+            color: white; 
+            padding: 30px; 
+            text-align: center; 
+            border-radius: 0; 
+        }
+        .header h1 { 
+            margin: 0; 
+            font-size: 2rem; 
+            font-weight: 700; 
+        }
+        .content { 
+            padding: 30px; 
+            background: white; 
+        }
+        .opportunity-details { 
+            background: #f8f9fa; 
+            padding: 20px; 
+            border-radius: 10px; 
+            margin: 20px 0; 
+            border-left: 4px solid #dc3545; 
+        }
+        .detail-row { 
+            display: flex; 
+            justify-content: space-between; 
+            margin-bottom: 10px; 
+            padding: 8px 0; 
+            border-bottom: 1px solid #e9ecef; 
+        }
+        .detail-row:last-child { 
+            border-bottom: none; 
+        }
+        .detail-label { 
+            font-weight: 600; 
+            color: #495057; 
+            min-width: 120px; 
+        }
+        .detail-value { 
+            color: #212529; 
+            text-align: right; 
+            flex: 1; 
+        }
+        .status-declined { 
+            background: #dc3545; 
+            color: white; 
+            padding: 4px 12px; 
+            border-radius: 20px; 
+            font-size: 0.9rem; 
+            font-weight: 600; 
+        }
+        .next-steps { 
+            background: #fdf2f2; 
+            padding: 20px; 
+            border-radius: 10px; 
+            margin: 20px 0; 
+            border: 2px solid #dc3545; 
+        }
+        .next-steps h3 { 
+            color: #dc3545; 
+            margin-top: 0; 
+            margin-bottom: 15px; 
+        }
+        .next-steps ul { 
+            margin: 0; 
+            padding-left: 20px; 
+        }
+        .next-steps li { 
+            margin-bottom: 8px; 
+            color: #333; 
+        }
+        .button { 
+            display: inline-block; 
+            background-color: #dc3545; 
+            color: white; 
+            text-decoration: none; 
+            padding: 12px 24px; 
+            border-radius: 6px; 
+            font-weight: 500; 
+            text-align: center; 
+            margin: 20px 0; 
+            transition: background-color 0.3s; 
+        }
+        .button:hover { 
+            background-color: #c82333; 
+            color: white; 
+            text-decoration: none; 
+        }
+        .footer { 
+            background-color: #f8f9fa; 
+            padding: 20px; 
+            text-align: center; 
+            color: #666; 
+            font-size: 14px; 
+            border-top: 1px solid #e8e8e8; 
+        }
+        .emoji { 
+            font-size: 20px; 
+            margin-right: 8px; 
+        }
+        .highlight { 
+            color: #dc3545; 
+            font-weight: bold; 
+        }
+        .important-note {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><span class="emoji">❌</span>Opportunity Declined</h1>
+        </div>
+        
+        <div class="content">
+            <p>Hello RH Team,</p>
+            
+            <p>We need to inform you that an opportunity has been <strong class="highlight">declined</strong> by the administrator and requires your attention.</p>
+            
+            <div class="opportunity-details">
+                <div class="detail-row">
+                    <span class="detail-label">Opportunity Name:</span>
+                    <span class="detail-value"><strong>{{ opportunity.name }}</strong></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Company:</span>
+                    <span class="detail-value">{{ opportunity.company }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Contact Person:</span>
+                    <span class="detail-value">{{ opportunity.contact }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Value:</span>
+                    <span class="detail-value">{{ opportunity.value }} DT</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Deadline:</span>
+                    <span class="detail-value">{{ opportunity.closeDate|date("F j, Y") }}</span>
+                </div>
+                {% if opportunity.description %}
+                <div class="detail-row">
+                    <span class="detail-label">Description:</span>
+                    <span class="detail-value">{{ opportunity.description|slice(0, 100) }}{% if opportunity.description|length > 100 %}...{% endif %}</span>
+                </div>
+                {% endif %}
+                <div class="detail-row">
+                    <span class="detail-label">Status:</span>
+                    <span class="detail-value">
+                        <span class="status-declined">❌ Declined</span>
+                    </span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Decision Date:</span>
+                    <span class="detail-value">{{ "now"|date("F j, Y") }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Created By:</span>
+                    <span class="detail-value">{{ opportunity.createdBy.firstName ~ ' ' ~ opportunity.createdBy.lastName }}</span>
+                </div>
+            </div>
+
+            <div class="important-note">
+                <strong>⚠️ Important:</strong> This opportunity has been declined by the administration. Please review the details and consider any necessary follow-up actions.
+            </div>
+            
+            <div class="next-steps">
+                <h3>📋 Recommended Actions</h3>
+                <ul>
+                    <li>Review the declined opportunity details</li>
+                    <li>Contact the opportunity creator to inform them of the decision</li>
+                    <li>Analyze the reasons for decline to improve future submissions</li>
+                    <li>Update your opportunity tracking system</li>
+                    <li>Consider alternative approaches or modifications if applicable</li>
+                    <li>Document lessons learned for future reference</li>
+                </ul>
+            </div>
+            
+            <div style="text-align: center;">
+                <a href="{{ app_url }}/rh/dashboard" class="button">
+                    📊 Go to RH Dashboard
+                </a>
+            </div>
+            
+            <p>While this opportunity was not approved, we encourage you to continue identifying and submitting new opportunities. Each submission helps improve our process.</p>
+            
+            <p>If you have questions about the decision or need guidance for future submissions, please contact the administrator.</p>
+            
+            <p>Best regards,<br>
+            <strong>The Administration Team</strong></p>
+        </div>
+        
+        <div class="footer">
+            <p>This is an automated notification from the Opportunity Management System.</p>
+            <p>© {{ "now"|date("Y") }} Your Company. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

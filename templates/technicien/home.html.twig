@@ -1,0 +1,275 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de Bord Technicien{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+    body { 
+        background: linear-gradient(135deg, #a8ff78 0%, #78ffd6 100%);
+        min-height: 100vh;
+        font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+        color: #333;
+        margin: 0;
+        padding: 0;
+    }
+    .container { 
+        max-width: 1200px; 
+        margin: 80px auto 40px; 
+        padding: 20px; 
+    }
+    
+    .main-content { 
+        display: flex; 
+        flex-direction: column; 
+        align-items: center; 
+    }
+    
+    .opportunities-section {
+        background: #fff;
+        border-radius: 24px;
+        box-shadow: 0 8px 32px rgba(0, 180, 255, 0.10);
+        padding: 40px;
+        width: 100%;
+        margin-bottom: 32px;
+        border: 3px solid;
+        border-image: linear-gradient(90deg, #00b4ff 0%, #78ffd6 100%) 1;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .opportunities-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #00b4ff 0%, #78ffd6 100%);
+    }
+    
+    .section-header { 
+        display: flex; 
+        justify-content: space-between; 
+        align-items: center; 
+        margin-bottom: 25px; 
+        padding-bottom: 15px; 
+        border-bottom: 2px solid #f0f0f0; 
+    }
+    
+    .section-header h2 { 
+        font-size: 2.2rem; 
+        font-weight: 800; 
+        background: linear-gradient(135deg, #00b4ff 0%, #78ffd6 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0;
+        letter-spacing: 1px;
+    }
+    
+    .btn-primary { 
+        background: linear-gradient(135deg, #00b4ff 0%, #78ffd6 100%); 
+        color: #222; 
+        border: none; 
+        padding: 12px 30px; 
+        border-radius: 30px; 
+        cursor: pointer; 
+        font-weight: 700; 
+        font-size: 1rem; 
+        transition: all 0.3s ease; 
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 180, 255, 0.2);
+        color: #222;
+    }
+    
+    .opportunity-card {
+        background: #fff;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        border-left: 4px solid #00b4ff;
+        transition: all 0.3s ease;
+    }
+    
+    .opportunity-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    }
+    
+    .opportunity-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 15px;
+    }
+    
+    .opportunity-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #2c3e50;
+        margin: 0 0 5px 0;
+    }
+    
+    .opportunity-company {
+        font-size: 1rem;
+        color: #666;
+        font-weight: 600;
+    }
+    
+    .opportunity-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 15px;
+        margin: 15px 0;
+    }
+    
+    .detail-item {
+        background: #f8f9fa;
+        padding: 12px 15px;
+        border-radius: 8px;
+    }
+    
+    .detail-label {
+        font-size: 0.85rem;
+        color: #666;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+    
+    .detail-value {
+        font-size: 1rem;
+        color: #2c3e50;
+        font-weight: 600;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 15px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-align: center;
+    }
+    
+    .status-pending {
+        background-color: #fff3cd;
+        color: #856404;
+    }
+    
+    .status-in-progress {
+        background-color: #e2f3ff;
+        color: #0056b3;
+    }
+    
+    .status-completed {
+        background-color: #d4edda;
+        color: #155724;
+    }
+    
+    .task-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid #f0f0f0;
+    }
+    
+    .btn-sm {
+        padding: 6px 15px;
+        font-size: 0.85rem;
+        border-radius: 20px;
+    }
+    
+    .btn-outline-primary {
+        background: transparent;
+        border: 1px solid #00b4ff;
+        color: #00b4ff;
+    }
+    
+    .btn-outline-primary:hover {
+        background: rgba(0, 180, 255, 0.1);
+    }
+    
+    .no-tasks {
+        text-align: center;
+        padding: 40px 20px;
+        color: #666;
+    }
+    
+    @media (max-width: 768px) {
+        .container {
+            padding: 10px;
+            margin-top: 60px;
+        }
+        
+        .opportunities-section {
+            padding: 20px 15px;
+        }
+        
+        .section-header h2 {
+            font-size: 1.8rem;
+        }
+        
+        .opportunity-details {
+            grid-template-columns: 1fr;
+        }
+        
+        .btn-primary {
+            width: 100%;
+            text-align: center;
+            padding: 12px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+{% include 'navbar.html.twig' %}
+
+<div class="container">
+    <div class="main-content">
+        <section class="opportunities-section">
+            {% for message in app.flashes('success') %}
+                <div class="alert alert-success" style="background: linear-gradient(135deg, #4caf50 0%, #8bc34a 100%); color: white; padding: 15px 20px; border-radius: 12px; margin-bottom: 20px; text-align: center; font-weight: 600;">
+                    {{ message }}
+                </div>
+            {% endfor %}
+            
+            <div class="section-header">
+                <h2>Tableau de Bord Technicien</h2>
+            </div>
+            
+            <div style="text-align: center; padding: 40px 20px;">
+                <h3>Bienvenue dans votre espace Technicien</h3>
+                <p>Utilisez le menu de navigation pour accéder aux différentes fonctionnalités.</p>
+            </div>
+        </section>
+    </div>
+</div>
+
+<!-- Font Awesome -->
+<script src="https://kit.fontawesome.com/your-code.js" crossorigin="anonymous"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle flash messages
+    const flashMessages = document.querySelectorAll('.alert');
+    flashMessages.forEach(message => {
+        setTimeout(() => {
+            message.style.transition = 'opacity 0.5s ease';
+            message.style.opacity = '0';
+            setTimeout(() => message.remove(), 500);
+        }, 5000);
+    });
+    
+    // Add any additional JavaScript for the technician dashboard here
+});
+</script>
+{% endblock %}

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>RH File Notification</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .header {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 5px 5px 0 0;
+        }
+        .content {
+            padding: 20px;
+        }
+        .user-info, .opportunity-details, .file-details {
+            background-color: #f9f9f9;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        .footer {
+            text-align: center;
+            padding: 10px;
+            font-size: 12px;
+            color: #777;
+            border-top: 1px solid #ddd;
+        }
+        h1, h2, h3, h4 {
+            color: #28a745;
+        }
+        .file-icon {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+        .btn {
+            display: inline-block;
+            background: #007bff;
+            color: white;
+            padding: 10px 15px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📄 RH File Notification</h1>
+        </div>
+        
+        <div class="content">
+            <h2>Hello Administrator,</h2>
+            
+            <p>A RH user has sent you a file related to an opportunity that requires your attention.</p>
+            
+            <div class="user-info">
+                <h3>👤 RH User Information:</h3>
+                <p><strong>Name:</strong> {{ rh_user.name ?? 'Not specified' }}</p>
+                <p><strong>Email:</strong> {{ rh_user.email }}</p>
+                <p><strong>Role:</strong> RH</p>
+                <p><strong>Notification Date:</strong> {{ "now"|date("Y-m-d H:i:s") }}</p>
+            </div>
+            
+            <div class="opportunity-details">
+                <h3>📋 Opportunity Details:</h3>
+                <p><strong>Name:</strong> {{ opportunity.name }}</p>
+                <p><strong>Company:</strong> {{ opportunity.company }}</p>
+                <p><strong>Contact:</strong> {{ opportunity.contact }}</p>
+                <p><strong>Value:</strong> {{ opportunity.value }}</p>
+                <p><strong>Deadline:</strong> {{ opportunity.deadline|date("Y-m-d") }}</p>
+            </div>
+            
+            <div class="file-details">
+                <h3>📎 File Information:</h3>
+                <p><strong>File Name:</strong> {{ file.name }}</p>
+                <p><strong>Uploaded:</strong> {{ file.uploaded_at|date("Y-m-d H:i:s") }}</p>
+                <p><strong>Note:</strong> The file has been attached to this email for your convenience.</p>
+            </div>
+            
+            <p>Please review the attached file and take appropriate action.</p>
+            
+            <a href="{{ app.request.schemeAndHttpHost ~ '/admin/opportunities' }}" class="btn">View Admin Dashboard</a>
+        </div>
+        
+        <div class="footer">
+            <p>This is an automated notification from the HR Management System.</p>
+            <p>Please do not reply to this email.</p>
+        </div>
+    </div>
+</body>
+</html>

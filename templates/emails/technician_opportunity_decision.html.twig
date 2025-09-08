@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technician Decision Notification</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            line-height: 1.6; 
+            color: #333; 
+            margin: 0; 
+            padding: 0; 
+            background-color: #f4f4f4; 
+        }
+        .container { 
+            max-width: 600px; 
+            margin: 0 auto; 
+            background-color: white; 
+            box-shadow: 0 0 10px rgba(0,0,0,0.1); 
+        }
+        .header { 
+            background: linear-gradient(135deg, #007bff 0%, #6610f2 100%); 
+            color: white; 
+            padding: 30px; 
+            text-align: center; 
+            border-radius: 0; 
+        }
+        .header h1 { 
+            margin: 0; 
+            font-size: 2rem; 
+            font-weight: 700; 
+        }
+        .content { 
+            padding: 30px; 
+            background: white; 
+        }
+        .opportunity-details { 
+            background: #f8f9fa; 
+            padding: 20px; 
+            border-radius: 10px; 
+            margin: 20px 0; 
+            border-left: 4px solid #007bff; 
+        }
+        .detail-row { 
+            display: flex; 
+            justify-content: space-between; 
+            margin-bottom: 10px; 
+            padding: 8px 0; 
+            border-bottom: 1px solid #e9ecef; 
+        }
+        .detail-row:last-child { 
+            border-bottom: none; 
+        }
+        .detail-label { 
+            font-weight: 600; 
+            color: #495057; 
+            min-width: 120px; 
+        }
+        .detail-value { 
+            color: #212529; 
+            text-align: right; 
+            flex: 1; 
+        }
+        .status-accepted { 
+            background: #28a745; 
+            color: white; 
+            padding: 4px 12px; 
+            border-radius: 20px; 
+            font-size: 0.9rem; 
+            font-weight: 600; 
+        }
+        .status-declined { 
+            background: #dc3545; 
+            color: white; 
+            padding: 4px 12px; 
+            border-radius: 20px; 
+            font-size: 0.9rem; 
+            font-weight: 600; 
+        }
+        .next-steps { 
+            background: #e8f5e8; 
+            padding: 20px; 
+            border-radius: 10px; 
+            margin: 20px 0; 
+            border: 2px solid #007bff; 
+        }
+        .next-steps h3 { 
+            color: #007bff; 
+            margin-top: 0; 
+            margin-bottom: 15px; 
+        }
+        .next-steps ul { 
+            margin: 0; 
+            padding-left: 20px; 
+        }
+        .next-steps li { 
+            margin-bottom: 8px; 
+            color: #333; 
+        }
+        .button { 
+            display: inline-block; 
+            background-color: #007bff; 
+            color: white; 
+            text-decoration: none; 
+            padding: 12px 24px; 
+            border-radius: 6px; 
+            font-weight: 500; 
+            margin-top: 20px; 
+            text-align: center; 
+        }
+        .button:hover { 
+            background-color: #0069d9; 
+        }
+        .footer { 
+            background: #f8f9fa; 
+            padding: 20px; 
+            text-align: center; 
+            font-size: 0.9rem; 
+            color: #6c757d; 
+        }
+        .highlight {
+            font-weight: bold;
+            color: #007bff;
+        }
+        .reason-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            border-left: 3px solid #6c757d;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>{% if decision == 'accepted' %}✅ Opportunity Accepted{% else %}❌ Opportunity Declined{% endif %}</h1>
+        </div>
+        
+        <div class="content">
+            <h2>Hello RH Team,</h2>
+            
+            <p>A technician has {% if decision == 'accepted' %}accepted{% else %}declined{% endif %} an opportunity. Here are the details:</p>
+            
+            <div class="opportunity-details">
+                <h3>📋 Opportunity Information</h3>
+                
+                <div class="detail-row">
+                    <span class="detail-label">Name:</span>
+                    <span class="detail-value highlight">{{ opportunity.name }}</span>
+                </div>
+                
+                <div class="detail-row">
+                    <span class="detail-label">Company:</span>
+                    <span class="detail-value">{{ opportunity.company }}</span>
+                </div>
+                
+                <div class="detail-row">
+                    <span class="detail-label">Contact:</span>
+                    <span class="detail-value">{{ opportunity.contact }}</span>
+                </div>
+                
+                <div class="detail-row">
+                    <span class="detail-label">Value:</span>
+                    <span class="detail-value">{{ opportunity.value }} DT</span>
+                </div>
+                
+                <div class="detail-row">
+                    <span class="detail-label">Deadline:</span>
+                    <span class="detail-value">{{ opportunity.closeDate|date("Y-m-d") }}</span>
+                </div>
+                
+                <div class="detail-row">
+                    <span class="detail-label">Status:</span>
+                    <span class="detail-value">
+                        <span class="{% if decision == 'accepted' %}status-accepted{% else %}status-declined{% endif %}">
+                            {% if decision == 'accepted' %}Accepted{% else %}Declined{% endif %}
+                        </span>
+                    </span>
+                </div>
+                
+                <div class="detail-row">
+                    <span class="detail-label">Technician:</span>
+                    <span class="detail-value">{{ technician.name }}</span>
+                </div>
+                
+                <div class="detail-row">
+                    <span class="detail-label">Decision Date:</span>
+                    <span class="detail-value">{{ "now"|date("Y-m-d H:i:s") }}</span>
+                </div>
+                
+                {% if decision == 'declined' and reason %}
+                <div class="detail-row">
+                    <span class="detail-label">Reason:</span>
+                    <span class="detail-value">
+                        <div class="reason-box">{{ reason }}</div>
+                    </span>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="next-steps">
+                <h3>{% if decision == 'accepted' %}✅ Next Steps{% else %}❌ Action Required{% endif %}</h3>
+                {% if decision == 'accepted' %}
+                <ul>
+                    <li>The technician has been assigned to this opportunity</li>
+                    <li>The opportunity status has been updated to "In Progress"</li>
+                    <li>You can now coordinate with the technician for further actions</li>
+                </ul>
+                {% else %}
+                <ul>
+                    <li>The technician has declined this opportunity</li>
+                    <li>You may need to find another technician for this opportunity</li>
+                    <li>Consider reviewing the reason for declining (if provided)</li>
+                </ul>
+                {% endif %}
+            </div>
+            
+            <a href="{{ app_url }}/rh/dashboard" class="button">View RH Dashboard</a>
+        </div>
+        
+        <div class="footer">
+            <p>This is an automated notification from the HR Management System.</p>
+            <p>Please do not reply to this email.</p>
+            <p>© {{ "now"|date("Y") }} Your Company. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

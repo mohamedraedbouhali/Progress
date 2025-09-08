@@ -1,0 +1,336 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}My Technician Profile{% endblock %}
+
+{% block stylesheets %}
+<style>
+    body { 
+        background: linear-gradient(135deg, #a8ff78 0%, #78ffd6 100%);
+        min-height: 100vh;
+        font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+        color: #333;
+        margin: 0;
+        padding: 0;
+    }
+    .main-container {
+        max-width: 800px;
+        margin: 60px auto 0 auto;
+        padding: 20px;
+    }
+    .profile-section {
+        background: #fff;
+        border-radius: 24px;
+        box-shadow: 0 8px 32px rgba(0, 180, 255, 0.10);
+        padding: 50px 40px;
+        width: 100%;
+        margin-bottom: 32px;
+        border: 3px solid;
+        border-image: linear-gradient(90deg, #00b4ff 0%, #ffe066 100%) 1;
+        position: relative;
+        overflow: hidden;
+    }
+    .profile-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #00b4ff 0%, #ffe066 100%);
+    }
+    .profile-header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #f0f0f0;
+    }
+    .profile-title {
+        font-size: 2.8rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #00b4ff 0%, #ffe066 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0 0 20px 0;
+        letter-spacing: 1.5px;
+        text-shadow: 0 2px 4px rgba(0, 180, 255, 0.1);
+    }
+    .profile-avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        margin: 0 auto 20px;
+        background: linear-gradient(135deg, #00b4ff 0%, #ffe066 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 48px;
+        color: white;
+        font-weight: 700;
+        box-shadow: 0 4px 20px rgba(0, 180, 255, 0.3);
+    }
+    .profile-info-section {
+        margin-bottom: 30px;
+    }
+    .info-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    .info-item:last-child {
+        border-bottom: none;
+    }
+    .info-label {
+        font-weight: 600;
+        color: #666;
+        font-size: 1.1rem;
+    }
+    .info-value {
+        font-weight: 700;
+        color: #333;
+        font-size: 1.1rem;
+    }
+    .role-badge {
+        background: linear-gradient(135deg, #00b4ff 0%, #ffe066 100%);
+        color: #222;
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+    .status-badge {
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+    .status-badge.active {
+        background: linear-gradient(135deg, #4caf50 0%, #8bc34a 100%);
+        color: white;
+    }
+    .status-badge.new {
+        background: linear-gradient(135deg, #17a2b8 0%, #20c997 100%);
+        color: white;
+    }
+    .btn-logout {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        color: white;
+        border: none;
+        padding: 15px 40px;
+        border-radius: 30px;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.2);
+        width: 100%;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+    }
+    .btn-logout:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(220, 53, 69, 0.3);
+        color: white;
+        text-decoration: none;
+    }
+    .avatar-section {
+        margin-bottom: 30px;
+    }
+    .avatar-controls {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin-top: 15px;
+    }
+    .btn-avatar {
+        background: linear-gradient(135deg, #17a2b8 0%, #20c997 100%);
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 20px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .btn-avatar:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 15px rgba(23, 162, 184, 0.3);
+        color: white;
+        text-decoration: none;
+    }
+    .btn-avatar.remove {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    }
+    .btn-avatar.remove:hover {
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+    }
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #333;
+        font-size: 1rem;
+    }
+    .form-group input {
+        width: 100%;
+        padding: 12px 16px;
+        border: 2px solid #e0e0e0;
+        border-radius: 12px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        box-sizing: border-box;
+    }
+    .form-group input:focus {
+        outline: none;
+        border-color: #00b4ff;
+        box-shadow: 0 0 0 3px rgba(0, 180, 255, 0.1);
+    }
+    .btn-save {
+        background: linear-gradient(135deg, #00b4ff 0%, #ffe066 100%);
+        color: #222;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(0, 180, 255, 0.2);
+        width: 100%;
+        margin-top: 10px;
+    }
+    .btn-save:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 180, 255, 0.3);
+        color: #0077b6;
+    }
+    .flash-message {
+        padding: 15px 20px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        text-align: center;
+        font-weight: 600;
+        animation: slideIn 0.5s ease-out;
+    }
+    .flash-message.success {
+        background: linear-gradient(135deg, #4caf50 0%, #8bc34a 100%);
+        color: white;
+    }
+    .flash-message.error {
+        background: linear-gradient(135deg, #ff4757 0%, #ff3742 100%);
+        color: white;
+    }
+    @keyframes slideIn {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+    {% include 'navbar.html.twig' %}
+    <div class="main-container">
+        <section class="profile-section">
+            {% for message in app.flashes('success') %}
+                <div class="flash-message success">{{ message }}</div>
+            {% endfor %}
+            {% for message in app.flashes('error') %}
+                <div class="flash-message error">{{ message }}</div>
+            {% endfor %}
+            
+            <div class="profile-header">
+                <h1 class="profile-title">👤 My Technician Profile</h1>
+                
+                <div class="avatar-section">
+                    <div class="profile-avatar" id="profile-avatar">
+                        {{ app.user.name ? app.user.name|first|upper : 'T' }}
+                    </div>
+                    <div class="avatar-controls">
+                        <button type="button" class="btn-avatar" onclick="document.getElementById('avatar-input').click();">
+                            📷 Change Image
+                        </button>
+                        <button type="button" class="btn-avatar remove" onclick="removeAvatar();">
+                            🗑️ Remove Image
+                        </button>
+                    </div>
+                    <input type="file" id="avatar-input" name="avatar" accept="image/*" style="display: none;">
+                </div>
+                
+                <h3 style="color: #333; margin-bottom: 10px;">{{ app.user.name ?? app.user.email }}</h3>
+                <span class="role-badge">Technician</span>
+            </div>
+
+            <form method="post">
+                <div class="form-group">
+                    <label for="profile_name">Name</label>
+                    <input type="text" id="profile_name" name="profile_name" value="{{ app.user.name ?? '' }}" placeholder="Enter your name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="profile_email">Email</label>
+                    <input type="email" id="profile_email" name="profile_email" value="{{ app.user.email }}" required>
+                </div>
+                
+                <button type="submit" class="btn-save">💾 Save Changes</button>
+            </form>
+
+            <div class="profile-info-section">
+                <div class="info-item">
+                    <span class="info-label">Role</span>
+                    <span class="info-value">
+                        {% for role in app.user.roles %}
+                            {% if role != 'ROLE_USER' %}
+                                <span class="role-badge">{{ role|replace({'ROLE_': ''})|title }}</span>
+                            {% endif %}
+                        {% endfor %}
+                    </span>
+                </div>
+                
+                <div class="info-item">
+                    <span class="info-label">Status</span>
+                    <span class="info-value">
+                        {% if app.user.isNew %}
+                            <span class="status-badge new">New Account</span>
+                        {% else %}
+                            <span class="status-badge active">Active Account</span>
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+            
+            <div style="text-align: center;">
+                <a href="{{ path('app_logout') }}" class="btn-logout">
+                    🚪 Logout
+                </a>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        function removeAvatar() {
+            if (confirm('Are you sure you want to remove your profile image?')) {
+                // For now, just show an alert. In a real implementation, you would send a request to remove the avatar
+                alert('Avatar removal functionality will be implemented in the next update.');
+            }
+        }
+
+        document.getElementById('avatar-input').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                // For now, just show an alert. In a real implementation, you would upload the file
+                alert('Avatar upload functionality will be implemented in the next update.');
+            }
+        });
+    </script>
+{% endblock %}

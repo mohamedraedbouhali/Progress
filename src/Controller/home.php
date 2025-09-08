@@ -13,6 +13,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 class home extends AbstractController
 {
     #[Route('/', name: 'home')]
+    #[Route('/home', name: 'app_home')]
     public function index(): Response
     {
         // Si l'utilisateur n'est pas connecté, redirige vers login

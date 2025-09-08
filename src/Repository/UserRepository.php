@@ -49,6 +49,22 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
             $entityManager->flush();
         }
     }
+    
+    /**
+     * Find users by role
+     *
+     * @param string $role The role to search for
+     * @return User[] Returns an array of User objects
+     */
+    public function findByRole(string $role): array
+    {
+        return $this->createQueryBuilder('u')
+            ->andWhere('u.roles LIKE :role')
+            ->setParameter('role', '%"'.$role.'"%')
+            ->getQuery()
+            ->getResult()
+        ;
+    }
 
     /**
      * @return User[]
@@ -58,18 +74,6 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         return $this->createQueryBuilder('u')
             ->where('u.lastActivity < :date OR u.lastActivity IS NULL')
             ->setParameter('date', $date)
-            ->getQuery()
-            ->getResult();
-    }
-
-    /**
-     * @return User[]
-     */
-    public function findByRole(string $role): array
-    {
-        return $this->createQueryBuilder('u')
-            ->where('u.roles LIKE :role')
-            ->setParameter('role', '%' . $role . '%')
             ->getQuery()
             ->getResult();
     }

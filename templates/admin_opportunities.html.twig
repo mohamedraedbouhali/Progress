@@ -247,9 +247,9 @@
                 
 
                 
-                // Optionally disable the select after decision
-                selectElement.disabled = true;
-                selectElement.style.opacity = '0.7';
+                // Keep the select enabled so users can change decisions
+                // selectElement.disabled = true;
+                // selectElement.style.opacity = '0.7';
             } else {
                 showNotification('Error updating decision: ' + data.message, 'error');
             }
